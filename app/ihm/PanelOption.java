@@ -1,6 +1,9 @@
 package app.ihm;
 
 import javax.swing.*;
+
+import app.ihm.Calque.FrameCalque;
+
 import java.awt.*;
 import java.awt.event.*;
 
@@ -51,18 +54,19 @@ public class PanelOption extends JPanel implements ActionListener
         /*-----------------------------*/
 
         this.btnDecoupe.addActionListener(this);
-        this.btnCalque.addActionListener(this);
         this.btnQuitter.addActionListener(this);
+
+		this.btnCalque.addActionListener(e -> {
+            FrameAccueil accueil = (FrameAccueil) SwingUtilities.getWindowAncestor(this);
+            FrameCalque fenetreCalque = new FrameCalque(accueil);
+            accueil.setVisible(false);
+            fenetreCalque.setVisible(true);
+        });
 
     }
 
     public void actionPerformed(ActionEvent e)
     {
-        if(e.getSource() == this.btnCalque)
-        {
-            System.out.println("calcque");
-        }
-
         if(e.getSource() == this.btnDecoupe)
         {
             this.frame.ActiveFrameDecoupe();
