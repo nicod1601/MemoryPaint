@@ -24,45 +24,54 @@ public class PanelMenu extends JPanel implements ActionListener
         this.add(this.btnImportIMG);
 
         this.btnImportIMG.addActionListener(this);
+        this.btnContoure.addActionListener(this);
     }
 
     public void actionPerformed(ActionEvent event)
     {
-        if (event.getSource() != this.btnImportIMG){return;}
-
-        JFileChooser choixFichier = new JFileChooser();
-        choixFichier.setDialogTitle("Importer une image");
-        choixFichier.setAcceptAllFileFilterUsed(false);
-        choixFichier.setFileFilter(new FileNameExtensionFilter(
-            "Images (PNG, JPEG, GIF, BMP)", "png", "jpg", "jpeg", "gif", "bmp"));
-
-        if (choixFichier.showOpenDialog(this) != JFileChooser.APPROVE_OPTION){return;}
-
-        try
+        if (event.getSource() == this.btnImportIMG)
         {
-            BufferedImage image = ImageIO.read(choixFichier.getSelectedFile());
-            
-            this.frameDecoupe.setImage(choixFichier.getSelectedFile());
-            
-            if (image == null)
+
+            JFileChooser choixFichier = new JFileChooser();
+            choixFichier.setDialogTitle("Importer une image");
+            choixFichier.setAcceptAllFileFilterUsed(false);
+            choixFichier.setFileFilter(new FileNameExtensionFilter(
+                "Images (PNG, JPEG, GIF, BMP)", "png", "jpg", "jpeg", "gif", "bmp"));
+
+            if (choixFichier.showOpenDialog(this) != JFileChooser.APPROVE_OPTION){return;}
+
+            try
+            {
+                BufferedImage image = ImageIO.read(choixFichier.getSelectedFile());
+                
+                this.frameDecoupe.setImage(choixFichier.getSelectedFile());
+                
+                if (image == null)
+                {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Le fichier selectionne n'est pas une image prise en charge.",
+                        "Import impossible",
+                        JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                this.frameDecoupe.ajouterImageImportee(image);
+            }
+            catch (IOException exception)
             {
                 JOptionPane.showMessageDialog(
                     this,
-                    "Le fichier selectionne n'est pas une image prise en charge.",
-                    "Import impossible",
+                    "Impossible de lire l'image : " + exception.getMessage(),
+                    "Erreur d'import",
                     JOptionPane.ERROR_MESSAGE);
-                return;
             }
-
-            this.frameDecoupe.ajouterImageImportee(image);
         }
-        catch (IOException exception)
+
+
+        if(event.getSource() == this.btnContoure)
         {
-            JOptionPane.showMessageDialog(
-                this,
-                "Impossible de lire l'image : " + exception.getMessage(),
-                "Erreur d'import",
-                JOptionPane.ERROR_MESSAGE);
+            this.frameDecoupe.ActiveModeSelection();
         }
     }
 }

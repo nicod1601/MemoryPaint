@@ -14,6 +14,8 @@ public class FrameDecoupe extends JFrame
     private PanelMenu panelMenu;
     private PanelListDecoupe panelListDecoupe;
 
+    private boolean modeSelect;
+
     private Controleur ctrl;
 
     public FrameDecoupe(Controleur ctrl)
@@ -24,7 +26,7 @@ public class FrameDecoupe extends JFrame
         this.setSize(1000, 700);
         this.setLocationRelativeTo(null);
 
-
+        this.modeSelect = false;
 
         this.panelImage = new PanelImage();
         this.panelListDecoupe = new PanelListDecoupe(this.panelImage);
@@ -51,6 +53,20 @@ public class FrameDecoupe extends JFrame
     public void setImage(File file)
     {
        this.ctrl.setImage(file);
+    }
+
+    public void ActiveModeSelection()
+    {
+        if(modeSelect)
+        {
+            modeSelect = false;
+            this.panelImage.setModeContour(false);
+        }
+        else
+        {
+            modeSelect = true;
+            this.panelImage.setModeContour(true);
+        }
     }
 
 }

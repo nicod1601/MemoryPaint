@@ -31,6 +31,13 @@ public class ImageTraiter
             this.imgDest = "image_" + ++compteur + ".png";
             this.couleurFond = -1; // -1 représente une couleur non définie
         }
+
+        public ImageTraiter()
+        {
+            this.imgSource = null;
+            this.imgDest = null;
+            this.couleurFond = -1;
+        }
         
 
         

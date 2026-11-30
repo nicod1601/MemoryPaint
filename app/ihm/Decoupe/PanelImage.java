@@ -4,16 +4,29 @@ import javax.swing.JPanel;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
+import java.awt.Cursor;
 
 public class PanelImage extends JPanel
 {
     private BufferedImage image;
 
+    private boolean modeContour;
+
+    private int imgX, imgY, imgW, imgH;
+
     public void setImage(BufferedImage image)
     {
         this.image = image;
+        this.modeContour = false;
         this.repaint();
+
+        this.imgX = -1;
+        this.imgY = -1;
+        this.imgW = -1;
+        this.imgH = -1;
+
     }
 
     protected void paintComponent(Graphics graphics)
@@ -43,4 +56,19 @@ public class PanelImage extends JPanel
     {
         return this.image;
     }
+
+    public void setModeContour(boolean actif)
+    {
+
+        System.out.println("Mode Contoure");
+
+        this.modeContour = actif;
+
+        if (actif)
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
+        else
+            this.setCursor(Cursor.getDefaultCursor());
+    }
+
+    
 }
