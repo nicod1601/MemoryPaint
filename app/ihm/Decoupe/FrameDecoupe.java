@@ -1,6 +1,8 @@
 package app.ihm.Decoupe;
 
 import java.awt.BorderLayout;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 import javax.swing.*;
 
@@ -26,11 +28,12 @@ public class FrameDecoupe extends JFrame
 
         this.panelImage = new PanelImage();
         this.panelListDecoupe = new PanelListDecoupe(this.panelImage);
-        this.panelMenu = new PanelMenu(this.panelImage, this.panelListDecoupe);
+        this.panelMenu = new PanelMenu(this);
 
         
         this.add(this.panelImage, BorderLayout.CENTER);
         this.add(this.panelMenu, BorderLayout.NORTH);
+       
         JScrollPane listeDefilante = new JScrollPane(this.panelListDecoupe);
         listeDefilante.setPreferredSize(new java.awt.Dimension(190, 0));
         listeDefilante.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -39,4 +42,15 @@ public class FrameDecoupe extends JFrame
 
         this.setVisible(false);
     }
+
+    public void ajouterImageImportee(BufferedImage image)
+    {
+        this.panelListDecoupe.ajouterImage(image);
+    }
+
+    public void setImage(File file)
+    {
+       this.ctrl.setImage(file);
+    }
+
 }

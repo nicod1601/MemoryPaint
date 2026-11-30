@@ -1,7 +1,6 @@
 package app.ihm.Decoupe;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
@@ -13,13 +12,11 @@ public class PanelMenu extends JPanel implements ActionListener
 {
     private JButton btnContoure;
     private JButton btnImportIMG;
-    private final PanelImage panelImage;
-    private final PanelListDecoupe panelListDecoupe;
-    
-    public PanelMenu(PanelImage panelImage, PanelListDecoupe panelListDecoupe)
+    private final FrameDecoupe frameDecoupe;
+
+    public PanelMenu(FrameDecoupe frameDecoupe)
     {
-        this.panelImage = panelImage;
-        this.panelListDecoupe = panelListDecoupe;
+        this.frameDecoupe = frameDecoupe;
         this.btnContoure = new JButton("Contoure");
         this.btnImportIMG = new JButton("Importer");
 
@@ -36,13 +33,17 @@ public class PanelMenu extends JPanel implements ActionListener
         JFileChooser choixFichier = new JFileChooser();
         choixFichier.setDialogTitle("Importer une image");
         choixFichier.setAcceptAllFileFilterUsed(false);
-        choixFichier.setFileFilter(new FileNameExtensionFilter("Images (PNG, JPEG, GIF, BMP)", "png", "jpg", "jpeg", "gif", "bmp"));
+        choixFichier.setFileFilter(new FileNameExtensionFilter(
+            "Images (PNG, JPEG, GIF, BMP)", "png", "jpg", "jpeg", "gif", "bmp"));
 
         if (choixFichier.showOpenDialog(this) != JFileChooser.APPROVE_OPTION){return;}
 
         try
         {
             BufferedImage image = ImageIO.read(choixFichier.getSelectedFile());
+            
+            this.frameDecoupe.setImage(choixFichier.getSelectedFile());
+            
             if (image == null)
             {
                 JOptionPane.showMessageDialog(
@@ -53,7 +54,7 @@ public class PanelMenu extends JPanel implements ActionListener
                 return;
             }
 
-            this.panelListDecoupe.ajouterImage(image);
+            this.frameDecoupe.ajouterImageImportee(image);
         }
         catch (IOException exception)
         {

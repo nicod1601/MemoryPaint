@@ -2,7 +2,7 @@ Controleur.java
 ihm\FrameAccueil.java
 ihm\PanelOption.java
 ihm\PanelTitre.java
-metier\metier.java
+metier\ImageTraiter.java
 metier\partie_2\Peinture.java
 metier\partie_2\Outil.java
 metier\partie_2\Calque.java

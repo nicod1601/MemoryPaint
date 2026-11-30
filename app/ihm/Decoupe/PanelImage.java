@@ -38,4 +38,9 @@ public class PanelImage extends JPanel
         graphics2D.drawImage(this.image, x, y, width, height, null);
         graphics2D.dispose();
     }
+
+    public BufferedImage getImage()
+    {
+        return this.image;
+    }
 }

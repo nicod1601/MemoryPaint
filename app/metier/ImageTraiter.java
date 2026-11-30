@@ -10,19 +10,19 @@ import javax.imageio.ImageIO;
 
 
 
-public class metier 
+public class ImageTraiter 
 {
 
         private String imgSource;
 
 
-        public metier()
+        public ImageTraiter()
         {
             this.imgSource = null;
         }
 
 
-        public metier(String imgSource) 
+        public ImageTraiter(String imgSource) 
         {
             this.imgSource = imgSource;
         }
