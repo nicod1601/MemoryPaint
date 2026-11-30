@@ -1,0 +1,78 @@
+package app.ihm;
+
+import javax.swing.*;
+
+import app.Controleur;
+import app.ihm.Calque.FrameCalque;
+import app.ihm.Decoupe.FrameDecoupe;
+
+import java.awt.*;
+
+public class FrameAccueil extends JFrame
+{
+    private PanelTitre  panelTitre;
+    private PanelOption panelOption;
+
+    private FrameDecoupe frameDec;
+
+    private Controleur ctrl;
+
+
+    public FrameAccueil(Controleur ctrl)
+    {
+        this.ctrl = ctrl;
+
+        this.setTitle("MemoryPaint");
+        //Image icon = Toolkit.getDefaultToolkit().getImage("./img/logo.png");
+        //this.setIconImage(icon);
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setSize(800, 610);
+        this.setLocationRelativeTo(null);
+        this.setExtendedState(JFrame.MAXIMIZED_BOTH);
+
+
+
+        /*---------------------------*/
+        /*  Création des composants  */
+        /*---------------------------*/
+        this.panelTitre  = new PanelTitre();
+        this.panelOption = new PanelOption(this);
+
+        this.frameDec = new FrameDecoupe(this.ctrl);
+
+
+
+        /*---------------------------*/
+        /*  Position des composants  */
+        /*---------------------------*/
+
+        this.add(this.panelTitre, BorderLayout.NORTH);
+        this.add(this.panelOption);
+
+        
+
+
+        /*-----------------------------*/
+        /*  Activation des composants  */
+        /*-----------------------------*/
+
+
+
+        this.setVisible(true);
+    }
+
+
+    public void ActiveFrameDecoupe()
+    {
+        if(this.frameDec.isVisible())
+        {
+            this.frameDec.setVisible(false);
+            this.setVisible(true);
+        }
+        else
+        {
+            this.frameDec.setVisible(true);
+            this.setVisible(false);
+        }
+    }
+}
