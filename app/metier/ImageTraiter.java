@@ -4,6 +4,8 @@ package app.metier;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import javax.imageio.ImageIO;
 
 
@@ -13,18 +15,21 @@ import javax.imageio.ImageIO;
 public class ImageTraiter 
 {
 
+        private static int compteur = 0;
         private String imgSource;
+        private String imgDest; 
 
+        private int couleurFond ;
 
-        public ImageTraiter()
-        {
-            this.imgSource = null;
-        }
+        private List<BufferedImage> images = new ArrayList<>();
 
+        
 
         public ImageTraiter(String imgSource) 
         {
             this.imgSource = imgSource;
+            this.imgDest = "image_" + ++compteur + ".png";
+            this.couleurFond = -1; // -1 représente une couleur non définie
         }
         
 
@@ -41,7 +46,7 @@ public class ImageTraiter
         }
 
 
-        public void decoupage(String imgSource, String nomDest, int x1, int y1, int x2, int y2)
+        public void decoupage(int x1, int y1, int x2, int y2)
         {
             // on supprime la couleur de fond de l'image
 
@@ -59,10 +64,11 @@ public class ImageTraiter
             try 
             {
                 
-                BufferedImage source = ImageIO.read(new File(imgSource));
+                BufferedImage source = ImageIO.read(new File(this.imgSource));
+                this.couleurFond = source.getRGB(0,0);
                 if (source == null)
                 {
-                    System.out.println("Erreur: Impossible de lire le fichier source " + imgSource);
+                    System.out.println("Erreur: Impossible de lire le fichier source " + this.imgSource);
                     return;
                 }
 
@@ -82,13 +88,22 @@ public class ImageTraiter
                     for (int x = 0; x < largeur; x++)
                     {
                         int rgb = source.getRGB(xMin + x, yMin + y);
-                        dest.setRGB(x, y, rgb);
+                        if( rgb == this.couleurFond)
+                        {
+                            // Si le pixel est de la couleur de fond, on le rend transparent
+                            rgb = 0x00FFFFFF; // Couleur transparente
+                        }
+                        else 
+                        {
+                            dest.setRGB(x, y, rgb);
+                        }
+                        
                     }
                 }
 
                 // Sauvegarde de l'image
-                ImageIO.write(dest, "png", new File(nomDest));
-                System.out.println("Image extraite avec succès : " + nomDest);
+                ImageIO.write(dest, "png", new File(this.imgDest));
+                System.out.println("Image extraite avec succès : " + this.imgDest);
             }
             catch (IOException e)
             {
