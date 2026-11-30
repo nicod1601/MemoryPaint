@@ -10,92 +10,93 @@ import javax.imageio.ImageIO;
 
 
 
-public class ImageTraiter 
+public class ImageTraiter
 {
-
-        private String imgSource;
-
-
-        public ImageTraiter()
-        {
-            this.imgSource = null;
-        }
+		private static int compteur = 0; // compteur pour le nom de l'image decouper
+		private String imgSource;  // image donnée
+		private Color couleurFond; // couleur de fond de l'image
+		
+		private BufferedImage[] image; // liste image decouper
 
 
-        public ImageTraiter(String imgSource) 
-        {
-            this.imgSource = imgSource;
-        }
-        
-
-        
+		public ImageTraiter()
+		{
+			this.imgSource = null;
+		}
 
 
-        // a voir pour la méthode peinture
-        // - On prend par le pixel de haut 
-        // - on détermine la couleur avec une méthode récursive qui s'arrete quand un des bords est de la meme couleur. 
-
-        public boolean peinture() 
-        {
-            return true;
-        }
+		public ImageTraiter(String imgSource) 
+		{
+			this.imgSource = imgSource;
+		}
+		
 
 
-        public void decoupage(String imgSource, String nomDest, int x1, int y1, int x2, int y2)
-        {
-            // on supprime la couleur de fond de l'image
+		// a voir pour la méthode peinture
+		// - On prend par le pixel de haut 
+		// - on détermine la couleur avec une méthode récursive qui s'arrete quand un des bords est de la meme couleur. 
 
-            
-
-            int xMin = Math.min(x1, x2);
-            int yMin = Math.min(y1, y2);
-            int xMax = Math.max(x1, x2);
-            int yMax = Math.max(y1, y2);
-
-            int largeur = xMax - xMin;
-            int hauteur = yMax - yMin; 
+		public boolean peinture() 
+		{
+			return true;
+		}
 
 
-            try 
-            {
-                
-                BufferedImage source = ImageIO.read(new File(imgSource));
-                if (source == null)
-                {
-                    System.out.println("Erreur: Impossible de lire le fichier source " + imgSource);
-                    return;
-                }
+		public void decoupage(int x1, int y1, int x2, int y2)
+		{
+			// on supprime la couleur de fond de l'image
+			int xMin = Math.min(x1, x2);
+			int yMin = Math.min(y1, y2);
+			int xMax = Math.max(x1, x2);
+			int yMax = Math.max(y1, y2);
 
-                // Type d'image
-                int typeImage = source.getType();
-                if (typeImage == BufferedImage.TYPE_CUSTOM)
-                {
-                    typeImage = BufferedImage.TYPE_INT_RGB;
-                }
+			int largeur = xMax - xMin;
+			int hauteur = yMax - yMin; 
 
-                // Création de l'image de destination
-                BufferedImage dest = new BufferedImage(largeur, hauteur, typeImage);
 
-                // Copie pixel par pixel
-                for (int y = 0; y < hauteur; y++)
-                {
-                    for (int x = 0; x < largeur; x++)
-                    {
-                        int rgb = source.getRGB(xMin + x, yMin + y);
-                        dest.setRGB(x, y, rgb);
-                    }
-                }
+			try 
+			{
+				
+				BufferedImage source = ImageIO.read(new File(imgSource));
+				if (source == null)
+				{
+					System.out.println("Erreur: Impossible de lire le fichier source " + imgSource);
+					return;
+				}
 
-                // Sauvegarde de l'image
-                ImageIO.write(dest, "png", new File(nomDest));
-                System.out.println("Image extraite avec succès : " + nomDest);
-            }
-            catch (IOException e)
-            {
-                System.out.println("Erreur lors du traitement de l'image: " + e.getMessage());
-            }
-        }
-                
+				// Type d'image
+				int typeImage = source.getType();
+				if (typeImage == BufferedImage.TYPE_CUSTOM)
+				{
+					typeImage = BufferedImage.TYPE_INT_RGB;
+				}
+
+				// Création de l'image de destination
+				BufferedImage dest = new BufferedImage(largeur, hauteur, typeImage);
+
+				// Copie pixel par pixel
+				for (int y = 0; y < hauteur; y++)
+				{
+					for (int x = 0; x < largeur; x++)
+					{
+						int rgb = source.getRGB(xMin + x, yMin + y);
+						dest.setRGB(x, y, rgb);
+					}
+				}
+
+				// Sauvegarde de l'image
+				ImageIO.write(dest, "png", new File(nomDest));
+				System.out.println("Image extraite avec succès : " + nomDest);
+				
+				// ajouter a la list
+				// image[compteur] = dest;
+			}
+			catch (IOException e)
+			{
+				System.out.println("Erreur lors du traitement de l'image: " + e.getMessage());
+			}
+		}
+				
 
 
 
