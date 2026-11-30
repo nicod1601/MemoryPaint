@@ -1,5 +1,11 @@
 package ihm.Decoupe;
 
-public class PanelImage {
-    
+import javax.swing.JPanel;
+
+public class PanelImage extends JPanel
+{
+    public PanelImage()
+    {
+        
+    }
 }
