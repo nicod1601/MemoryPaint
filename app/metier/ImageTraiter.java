@@ -91,7 +91,11 @@ public class ImageTraiter
                         {
                             this.couleurFond = source.getRGB(0,0);
                         }
-                        dest.setRGB(x, y, rgb);
+                        else 
+                        {
+                            dest.setRGB(x, y, rgb);
+                        }
+                        
                     }
                 }
 
