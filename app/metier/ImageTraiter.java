@@ -65,7 +65,6 @@ public class ImageTraiter
             {
                 
                 BufferedImage source = ImageIO.read(new File(this.imgSource));
-                this.couleurFond = source.getRGB(0,0);
                 if (source == null)
                 {
                     System.out.println("Erreur: Impossible de lire le fichier source " + this.imgSource);
@@ -88,16 +87,11 @@ public class ImageTraiter
                     for (int x = 0; x < largeur; x++)
                     {
                         int rgb = source.getRGB(xMin + x, yMin + y);
-                        if( rgb == this.couleurFond)
+                        if (this.couleurFond == -1)
                         {
-                            // Si le pixel est de la couleur de fond, on le rend transparent
-                            rgb = 0x00FFFFFF; // Couleur transparente
+                            this.couleurFond = source.getRGB(0,0);
                         }
-                        else 
-                        {
-                            dest.setRGB(x, y, rgb);
-                        }
-                        
+                        dest.setRGB(x, y, rgb);
                     }
                 }
 
