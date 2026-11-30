@@ -1,7 +1,8 @@
 package app.metier.partie_2;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.util.*;
 
 public class Peinture
 {
@@ -19,6 +20,16 @@ public class Peinture
 	// pour la taille des calques
 	private int largeur;
 	private int hauteur;
+
+	// Ajouts : état des actions de peinture appelées par le contrôleur
+	private Outil outilDeLAction;
+	private boolean actionEnCours;
+	private boolean collageEnCours;
+	private int dernierX;
+	private int dernierY;
+	private Point debutSelection;
+	private Rectangle zoneSelectionnee;
+	private int[][] pressePapiers;
 
 
 	public Peinture(int largeur, int hauteur)
@@ -136,6 +147,308 @@ public class Peinture
 			throw new IllegalArgumentException("La taille du pinceau doit être positive.");
 		}
 		taillePinceau = taille;
+	}
+
+	// fait a L'IA
+	// Ajouts : actions métier des outils, à appeler depuis le contrôleur
+	public void commencerAction(int x, int y)
+	{
+		if (actionEnCours)
+		{
+			throw new IllegalStateException("Une action est déjà en cours.");
+		}
+		verifierCoordonnees(x, y);
+
+		outilDeLAction = outilActif;
+		actionEnCours = true;
+		collageEnCours = false;
+
+		switch (outilDeLAction)
+		{
+			case CRAYON:
+			case GOMME:
+				appliquerTrait(x, y, x, y);
+				dernierX = x;
+				dernierY = y;
+				break;
+			case POT_DE_PEINTURE:
+				remplir(x, y);
+				break;
+			case SELECTION:
+				if (pressePapiers != null)
+				{
+					coller(x, y);
+					collageEnCours = true;
+				}
+				else
+				{
+					debutSelection = new Point(x, y);
+					zoneSelectionnee = new Rectangle(x, y, 1, 1);
+				}
+				break;
+			default:
+				throw new IllegalStateException("L’outil actif n’est pas pris en charge.");
+		}
+	}
+
+	public void continuerAction(int x, int y)
+	{
+		exigerActionEnCours();
+		verifierCoordonnees(x, y);
+
+		if (outilDeLAction == Outil.CRAYON || outilDeLAction == Outil.GOMME)
+		{
+			if (x != dernierX || y != dernierY)
+			{
+				appliquerTrait(dernierX, dernierY, x, y);
+			}
+			dernierX = x;
+			dernierY = y;
+		}
+		else if (outilDeLAction == Outil.SELECTION && !collageEnCours)
+		{
+			zoneSelectionnee = creerRectangle(debutSelection, new Point(x, y));
+		}
+	}
+
+	public void terminerAction(int x, int y)
+	{
+		exigerActionEnCours();
+		continuerAction(x, y);
+
+		if (outilDeLAction == Outil.SELECTION && !collageEnCours)
+		{
+			copierZoneSelectionnee();
+		}
+
+		actionEnCours = false;
+		outilDeLAction = null;
+	}
+
+	public Rectangle obtenirZoneSelectionnee()
+	{
+		return zoneSelectionnee == null ? null : new Rectangle(zoneSelectionnee);
+	}
+
+	public void annulerSelection()
+	{
+		if (actionEnCours)
+		{
+			throw new IllegalStateException("Impossible d’annuler une sélection pendant une action.");
+		}
+		zoneSelectionnee = null;
+		debutSelection = null;
+		pressePapiers = null;
+	}
+
+	private void appliquerTrait(int xDebut, int yDebut, int xFin, int yFin)
+	{
+		boolean gomme = outilDeLAction == Outil.GOMME;
+		int deltaX = Math.abs(xFin - xDebut);
+		int pasX = xDebut < xFin ? 1 : -1;
+		int deltaY = -Math.abs(yFin - yDebut);
+		int pasY = yDebut < yFin ? 1 : -1;
+		int erreur = deltaX + deltaY;
+		int x = xDebut;
+		int y = yDebut;
+
+		while (true)
+		{
+			appliquerPinceau(x, y, gomme);
+			if (x == xFin && y == yFin)
+			{
+				break;
+			}
+
+			int doubleErreur = 2 * erreur;
+			if (doubleErreur >= deltaY)
+			{
+				erreur += deltaY;
+				x += pasX;
+			}
+			if (doubleErreur <= deltaX)
+			{
+				erreur += deltaX;
+				y += pasY;
+			}
+		}
+	}
+
+	private void appliquerPinceau(int centreX, int centreY, boolean gomme)
+	{
+		int debutX = centreX - (taillePinceau - 1) / 2;
+		int debutY = centreY - (taillePinceau - 1) / 2;
+		for (int y = debutY; y < debutY + taillePinceau; y++)
+		{
+			for (int x = debutX; x < debutX + taillePinceau; x++)
+			{
+				if (x >= 0 && x < largeur && y >= 0 && y < hauteur)
+				{
+					int couleurPixel = gomme
+						? 0
+						: composerCouleurs(
+							couleurActuelle, calqueActif.obtenirCouleurPixel(x, y));
+					calqueActif.modifierPixel(x, y, couleurPixel);
+				}
+			}
+		}
+	}
+
+	private int composerCouleurs(int couleurSource, int couleurDestination)
+	{
+		int alphaSource = couleurSource >>> 24;
+		if (alphaSource == 255)
+		{
+			return couleurSource;
+		}
+		if (alphaSource == 0)
+		{
+			return couleurDestination;
+		}
+
+		int alphaDestination = couleurDestination >>> 24;
+		double alphaSourceNormalise = alphaSource / 255.0;
+		double alphaDestinationNormalise = alphaDestination / 255.0;
+		double alphaFinalNormalise = alphaSourceNormalise
+			+ alphaDestinationNormalise * (1.0 - alphaSourceNormalise);
+		int alphaFinal = (int) Math.round(alphaFinalNormalise * 255.0);
+
+		int rouge = composerComposante(
+			(couleurSource >>> 16) & 0xFF,
+			(couleurDestination >>> 16) & 0xFF,
+			alphaSourceNormalise,
+			alphaDestinationNormalise,
+			alphaFinalNormalise);
+		int vert = composerComposante(
+			(couleurSource >>> 8) & 0xFF,
+			(couleurDestination >>> 8) & 0xFF,
+			alphaSourceNormalise,
+			alphaDestinationNormalise,
+			alphaFinalNormalise);
+		int bleu = composerComposante(
+			couleurSource & 0xFF,
+			couleurDestination & 0xFF,
+			alphaSourceNormalise,
+			alphaDestinationNormalise,
+			alphaFinalNormalise);
+
+		return (alphaFinal << 24) | (rouge << 16) | (vert << 8) | bleu;
+	}
+
+	private int composerComposante(
+		int composanteSource,
+		int composanteDestination,
+		double alphaSource,
+		double alphaDestination,
+		double alphaFinal)
+	{
+		double valeur = (composanteSource * alphaSource
+			+ composanteDestination * alphaDestination * (1.0 - alphaSource))
+			/ alphaFinal;
+		return (int) Math.round(valeur);
+	}
+
+	private void remplir(int x, int y)
+	{
+		int couleurCible = calqueActif.obtenirCouleurPixel(x, y);
+		if (couleurCible == couleurActuelle)
+		{
+			return;
+		}
+
+		ArrayDeque<Integer> pixelsEnAttente = new ArrayDeque<>();
+		pixelsEnAttente.add(y * largeur + x);
+		calqueActif.modifierPixel(x, y, couleurActuelle);
+
+		while (!pixelsEnAttente.isEmpty())
+		{
+			int indicePixel = pixelsEnAttente.removeFirst();
+			int xPixel = indicePixel % largeur;
+			int yPixel = indicePixel / largeur;
+			ajouterPixelAremplir(pixelsEnAttente,
+				xPixel - 1, yPixel, couleurCible);
+			ajouterPixelAremplir(pixelsEnAttente,
+				xPixel + 1, yPixel, couleurCible);
+			ajouterPixelAremplir(pixelsEnAttente,
+				xPixel, yPixel - 1, couleurCible);
+			ajouterPixelAremplir(pixelsEnAttente,
+				xPixel, yPixel + 1, couleurCible);
+		}
+	}
+
+	private void ajouterPixelAremplir(
+		ArrayDeque<Integer> pixelsEnAttente,
+		int x,
+		int y,
+		int couleurCible)
+	{
+		if (x >= 0 && x < largeur
+			&& y >= 0 && y < hauteur
+			&& calqueActif.obtenirCouleurPixel(x, y) == couleurCible)
+		{
+			calqueActif.modifierPixel(x, y, couleurActuelle);
+			pixelsEnAttente.add(y * largeur + x);
+		}
+	}
+
+	private void copierZoneSelectionnee()
+	{
+		pressePapiers = new int[zoneSelectionnee.height][zoneSelectionnee.width];
+		for (int y = 0; y < zoneSelectionnee.height; y++)
+		{
+			for (int x = 0; x < zoneSelectionnee.width; x++)
+			{
+				pressePapiers[y][x] = calqueActif.obtenirCouleurPixel(
+					zoneSelectionnee.x + x, zoneSelectionnee.y + y);
+			}
+		}
+	}
+
+	private void coller(int destinationX, int destinationY)
+	{
+		for (int y = 0; y < pressePapiers.length; y++)
+		{
+			for (int x = 0; x < pressePapiers[y].length; x++)
+			{
+				int xDestination = destinationX + x;
+				int yDestination = destinationY + y;
+				if (xDestination < largeur && yDestination < hauteur)
+				{
+					int couleurPixel = composerCouleurs(
+						pressePapiers[y][x],
+						calqueActif.obtenirCouleurPixel(xDestination, yDestination));
+					calqueActif.modifierPixel(xDestination, yDestination, couleurPixel);
+				}
+			}
+		}
+		pressePapiers = null;
+		zoneSelectionnee = null;
+		debutSelection = null;
+	}
+
+	private Rectangle creerRectangle(Point debut, Point fin)
+	{
+		int x = Math.min(debut.x, fin.x);
+		int y = Math.min(debut.y, fin.y);
+		return new Rectangle(x, y,
+			Math.abs(debut.x - fin.x) + 1,
+			Math.abs(debut.y - fin.y) + 1);
+	}
+
+	private void verifierCoordonnees(int x, int y)
+	{
+		if (x < 0 || x >= largeur || y < 0 || y >= hauteur)
+		{
+			throw new IllegalArgumentException("Les coordonnées doivent être dans les limites du calque.");
+		}
+	}
+
+	private void exigerActionEnCours()
+	{
+		if (!actionEnCours)
+		{
+			throw new IllegalStateException("Aucune action n’est en cours.");
+		}
 	}
 
 }
