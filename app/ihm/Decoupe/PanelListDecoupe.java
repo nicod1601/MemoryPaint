@@ -3,14 +3,18 @@ package app.ihm.Decoupe;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -53,6 +57,38 @@ public class PanelListDecoupe extends JPanel
         this.panelImage.setImage(image);
         this.revalidate();
         this.repaint();
+    }
+
+    public void ajouterImage(File file)
+    {
+        if (file == null)
+        {
+            JOptionPane.showMessageDialog(
+                this,
+                "Aucun fichier à charger.",
+                "Erreur de lecture",
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try
+        {
+            BufferedImage image = ImageIO.read(file);
+            if (image == null)
+            {
+                throw new IOException("Format d'image non pris en charge.");
+            }
+
+            this.ajouterImage(image);
+        }
+        catch (IOException e)
+        {
+            JOptionPane.showMessageDialog(
+                this,
+                "Impossible de charger l'image " + file.getName() + " : " + e.getMessage(),
+                "Erreur de lecture",
+                JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private Image creerMiniature(BufferedImage image)

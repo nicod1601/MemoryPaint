@@ -34,7 +34,7 @@ public class Theme
 	// ── Polices — inchangées pour garder les emojis ───────────────────────────
 	public static final Font FONT_NORMAL = loadSans(Font.PLAIN,  13);
 	public static final Font FONT_BOLD   = loadSans(Font.BOLD,   13);
-	public static final Font FONT_TITLE  = loadSans(Font.BOLD,   14);
+	public static final Font FONT_TITLE  = loadSans(Font.BOLD,   30);
 	public static final Font FONT_SMALL  = loadSans(Font.BOLD,   11);
 	public static final Font FONT_MONO   = new Font(Font.MONOSPACED, Font.PLAIN, 12);
 

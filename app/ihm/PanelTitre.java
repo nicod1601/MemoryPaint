@@ -1,6 +1,9 @@
 package app.ihm;
 
 import javax.swing.*;
+
+import ihm.style.Theme;
+
 import java.awt.*;
 
 public class PanelTitre extends JPanel
@@ -10,9 +13,9 @@ public class PanelTitre extends JPanel
     public PanelTitre()
     {
         this.setLayout(new FlowLayout(FlowLayout.CENTER));
+        this.setBackground(Theme.PANEL);
 
-        this.titre = new JLabel("MemoryPaint");
-        this.titre.setFont(this.titre.getFont().deriveFont(Font.BOLD, 36f));
+        this.titre = Theme.labelTitle("MemoryPaint");
 
         this.add(this.titre);
         this.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));

@@ -58,6 +58,11 @@ public class FrameDecoupe extends JFrame
         this.panelListDecoupe.ajouterImage(image);
     }
 
+    public void ajouterListeDecoupe(File file)
+    {
+        this.panelListDecoupe.ajouterImage(file);
+    }
+
     public void setImage(File file)
     {
        this.ctrl.setImage(file);
@@ -84,9 +89,9 @@ public class FrameDecoupe extends JFrame
         
     }
 
-    public void decoupage(int x1, int y1, int x2, int y2)
+    public File decoupage(int x1, int y1, int x2, int y2)
     {
-        this.ctrl.decoupage(x1, y1, x2, y2);
+        return this.ctrl.decoupage(x1, y1, x2, y2);
     }
 
 }

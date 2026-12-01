@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.*;
+import java.io.File;
 
 
 public class PanelImage extends JPanel implements MouseListener, MouseMotionListener
@@ -125,7 +126,8 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
         selection = (rect.width > 0 && rect.height > 0) ? rect : null;
 
 
-        this.frame.decoupage(a.x, a.y, b.x, b.y);
+        File result = this.frame.decoupage(a.x, a.y, b.x, b.y);
+        this.frame.ajouterListeDecoupe(result);
 
         debut = null;
         fin = null;

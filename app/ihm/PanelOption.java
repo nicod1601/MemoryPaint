@@ -19,6 +19,7 @@ public class PanelOption extends JPanel implements ActionListener
     public PanelOption(FrameAccueil frame)
     {
         this.setLayout(new GridBagLayout());
+        this.setBackground(Theme.PANEL);
 
         this.frame = frame;
 
@@ -27,6 +28,7 @@ public class PanelOption extends JPanel implements ActionListener
         /*---------------------------*/
 
         JPanel grille = new JPanel();
+        grille.setBackground(Theme.PANEL);
         grille.setLayout(new BoxLayout(grille, BoxLayout.Y_AXIS));
 
         this.btnCalque = Theme.button("Calque", Theme.ACCENT);
@@ -44,9 +46,9 @@ public class PanelOption extends JPanel implements ActionListener
         /*---------------------------*/
 
         grille.add(this.btnCalque);
-        grille.add(Box.createVerticalStrut(16));
+        grille.add(Box.createVerticalStrut(15));
         grille.add(this.btnDecoupe);
-        grille.add(Box.createVerticalStrut(16));
+        grille.add(Box.createVerticalStrut(15));
         grille.add(this.btnQuitter);
 
         this.add(grille);

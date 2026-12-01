@@ -3,6 +3,8 @@ package app.ihm;
 import app.Controleur;
 import app.ihm.Calque.FrameCalque;
 import app.ihm.Decoupe.FrameDecoupe;
+import ihm.style.Theme;
+
 import java.awt.*;
 import javax.swing.*;
 
@@ -28,6 +30,8 @@ public class FrameAccueil extends JFrame
         this.setSize(800, 610);
         this.setLocationRelativeTo(null);
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
+
+        this.setBackground(Theme.BACKGROUND);
 
 
 

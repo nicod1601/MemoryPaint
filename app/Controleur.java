@@ -28,9 +28,9 @@ public class Controleur
         this.imageTraiter = new ImageTraiter(file.getAbsolutePath());
     }
 
-    public void decoupage(int x1, int y1, int x2, int y2)
+    public File decoupage(int x1, int y1, int x2, int y2)
     {
-        this.imageTraiter.decoupage(x1, y1, x2, y2);
+       return this.imageTraiter.decoupage(x1, y1, x2, y2);
     }
     public static void main(String[] args) 
     {

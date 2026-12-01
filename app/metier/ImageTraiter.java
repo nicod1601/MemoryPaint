@@ -15,7 +15,6 @@ import javax.imageio.ImageIO;
 public class ImageTraiter 
 {
 
-        private static int compteur = 0;
         private String imgSource;
         private String imgDest; 
 
@@ -28,7 +27,7 @@ public class ImageTraiter
         public ImageTraiter(String imgSource) 
         {
             this.imgSource = imgSource;
-            this.imgDest = "images/image_" + ++compteur + ".png";
+            this.imgDest = null;
             this.couleurFond = null; // null représente une couleur non définie
         }
 
@@ -48,7 +47,7 @@ public class ImageTraiter
         
 
 
-        public void decoupage(int x1, int y1, int x2, int y2)
+        public File decoupage(int x1, int y1, int x2, int y2)
         {
             // on supprime la couleur de fond de l'image
 
@@ -71,7 +70,7 @@ public class ImageTraiter
                 if (source == null)
                 {
                     System.out.println("Erreur: Impossible de lire le fichier source " + this.imgSource);
-                    return;
+                    return null;
                 }
 
                 // Type d'image
@@ -107,13 +106,34 @@ public class ImageTraiter
                 }
 
                 // Sauvegarde de l'image
-                ImageIO.write(dest, "png", new File(this.imgDest));
+                File destination = prochainFichierDestination();
+                this.imgDest = destination.getPath();
+                ImageIO.write(dest, "png", destination);
                 System.out.println("Image extraite avec succès : " + this.imgDest);
+
+                return destination;
             }
             catch (IOException e)
             {
                 System.out.println("Erreur lors du traitement de l'image: " + e.getMessage());
             }
+
+            return null;
+        }
+
+        private File prochainFichierDestination()
+        {
+            int numero = 1;
+            File destination;
+
+            do
+            {
+                String nom = String.format("schéma_%03d.png", numero++);
+                destination = new File("images", nom);
+            }
+            while (destination.exists());
+
+            return destination;
         }
                 
 
