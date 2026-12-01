@@ -19,7 +19,7 @@ public class ImageTraiter
         private String imgSource;
         private String imgDest; 
 
-        private int couleurFond ;
+        private Integer couleurFond ; // Utilisation de Integer pour permettre la valeur null
 
         private List<BufferedImage> images = new ArrayList<>();
 
@@ -28,29 +28,24 @@ public class ImageTraiter
         public ImageTraiter(String imgSource) 
         {
             this.imgSource = imgSource;
-            this.imgDest = "image_" + ++compteur + ".png";
-            this.couleurFond = -1; // -1 représente une couleur non définie
+            this.imgDest = "images/image_" + ++compteur + ".png";
+            this.couleurFond = null; // null représente une couleur non définie
         }
 
         public ImageTraiter()
         {
             this.imgSource = null;
             this.imgDest = null;
-            this.couleurFond = -1;
+            this.couleurFond = null;
         }
         
 
         
 
 
-        // a voir pour la méthode peinture
-        // - On prend par le pixel de haut 
-        // - on détermine la couleur avec une méthode récursive qui s'arrete quand un des bords est de la meme couleur. 
+        
 
-        public boolean peinture() 
-        {
-            return true;
-        }
+        
 
 
         public void decoupage(int x1, int y1, int x2, int y2)
@@ -72,6 +67,7 @@ public class ImageTraiter
             {
                 
                 BufferedImage source = ImageIO.read(new File(this.imgSource));
+                
                 if (source == null)
                 {
                     System.out.println("Erreur: Impossible de lire le fichier source " + this.imgSource);
@@ -87,16 +83,20 @@ public class ImageTraiter
 
                 // Création de l'image de destination
                 BufferedImage dest = new BufferedImage(largeur, hauteur, typeImage);
-
+                if (this.couleurFond == null)
+                {
+                    this.couleurFond = source.getRGB(0, 0);
+                    System.out.println("Couleur de fond détectée : " + Integer.toHexString(this.couleurFond));
+                }
                 // Copie pixel par pixel
                 for (int y = 0; y < hauteur; y++)
                 {
                     for (int x = 0; x < largeur; x++)
                     {
                         int rgb = source.getRGB(xMin + x, yMin + y);
-                        if (this.couleurFond == -1)
+                        if ( rgb == this.couleurFond)
                         {
-                            this.couleurFond = source.getRGB(0,0);
+                            dest.setRGB(x, y, 0x00000000);// transparent
                         }
                         else 
                         {
