@@ -1,20 +1,25 @@
 package app;
 
-import java.io.File;
-
 import app.ihm.FrameAccueil;
 import app.metier.ImageTraiter;
+import app.metier.partie_2.Outil;
+import app.metier.partie_2.Peinture;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.io.File;
 
 public class Controleur 
 {
     
     private FrameAccueil frameAccueil;
     private ImageTraiter imageTraiter;
+    private Peinture peinture;
 
     public Controleur() 
     {
-        this.frameAccueil = new FrameAccueil(this);
         this.imageTraiter = new ImageTraiter();
+        this.peinture = new Peinture(800, 600); // dimensions par défaut
+        this.frameAccueil = new FrameAccueil(this);
     }
 
 
@@ -31,5 +36,39 @@ public class Controleur
     {
         new Controleur();
     }
+
+    // les méthodes pour interagir avec la classe Peinture
+    public int obtenirLargeurPeinture() { return peinture.obtenirCalqueActif().obtenirLargeur(); }
+	public int obtenirHauteurPeinture() { return peinture.obtenirCalqueActif().obtenirHauteur(); }
+	public int obtenirNombreCalques() { return peinture.nbCalques(); }
+	public int obtenirIndexCalqueActif() { return peinture.obtenirIndexCalqueActif(); }
+	public int obtenirCouleurPeinture() { return peinture.obtenirCouleurActuelle(); }
+	public int obtenirTaillePinceau() { return peinture.obtenirTaillePinceau(); }
+	public Outil obtenirOutilPeinture() { return peinture.obtenirOutilActif(); }
+	public void definirCouleurPeinture(int couleur) { peinture.definirCouleurActuelle(couleur); }
+	public void definirTaillePinceau(int taille) { peinture.definirTaillePinceau(taille); }
+	public void definirOutilPeinture(Outil outil) { peinture.definirOutilActif(outil); }
+	public void definirCalquePeinture(int index) { peinture.definirCalqueActif(index); }
+	public void ajouterCalquePeinture() { peinture.ajouterCalque(); }
+	public BufferedImage obtenirImageCalque(int index) { return peinture.obtenirCalques().get(index).obtenirImage(); }
+	public boolean estCalqueVisible(int index) { return peinture.obtenirCalques().get(index).estVisible(); }
+	public void definirCalqueVisible(int index, boolean visible)
+	{
+		peinture.obtenirCalques().get(index).definirVisible(visible);
+	}
+	public void supprimerCalquePeinture(int index) { peinture.supprimerCalque(index); }
+	public void changerOrdreCalquePeinture(int source, int destination)
+	{
+		peinture.changerOrdreCalque(source, destination);
+	}
+	public void commencerActionPeinture(int x, int y) { peinture.commencerAction(x, y); }
+	public void continuerActionPeinture(int x, int y) { peinture.continuerAction(x, y); }
+	public void terminerActionPeinture(int x, int y) { peinture.terminerAction(x, y); }
+	public Rectangle obtenirZoneSelectionnee() { return peinture.obtenirZoneSelectionnee(); }
+
+	public BufferedImage obtenirImageComplete()
+	{
+		return peinture.obtenirImageComplete();
+	}
 
 }

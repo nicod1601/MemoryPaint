@@ -3,6 +3,8 @@ package app.metier.partie_2;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.*;
+import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
 
 public class Peinture
 {
@@ -67,8 +69,12 @@ public class Peinture
 		{
 			throw new IllegalArgumentException("Index de calque invalide.");
 		}
-		calques.remove(index);
-		if (calqueActif == calques.get(index))
+		if (calques.size() <= 1)
+		{
+			throw new IllegalStateException("Impossible de supprimer le dernier calque.");
+		}
+		Calque supprime = calques.remove(index);
+		if (calqueActif == supprime)
 		{
 			calqueActif = calques.get(0); // définir le premier calque comme actif si le calque actif est supprimé
 		}
@@ -96,6 +102,11 @@ public class Peinture
 		return calqueActif;
 	}
 
+	public int obtenirIndexCalqueActif()
+	{
+		return calques.indexOf(calqueActif);
+	}
+
 	public int obtenirCouleurActuelle()
 	{
 		return couleurActuelle;
@@ -114,6 +125,23 @@ public class Peinture
 	public int nbCalques()
 	{
 		return calques.size();
+	}
+
+	public BufferedImage obtenirImageComplete()
+	{
+		BufferedImage image = new BufferedImage(
+			this.calqueActif.obtenirLargeur(), this.calqueActif.obtenirHauteur(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D contexte = image.createGraphics();
+		List<Calque> calques = this.obtenirCalques();
+		for (int index = calques.size() - 1; index >= 0; index--)
+		{
+			if (calques.get(index).estVisible())
+			{
+				contexte.drawImage(calques.get(index).obtenirImage(), 0, 0, null);
+			}
+		}
+		contexte.dispose();
+		return image;
 	}
 
 	// setters

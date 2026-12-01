@@ -56,14 +56,8 @@ public class PanelOption extends JPanel implements ActionListener
         /*-----------------------------*/
 
         this.btnDecoupe.addActionListener(this);
+        this.btnCalque.addActionListener(this);
         this.btnQuitter.addActionListener(this);
-
-		this.btnCalque.addActionListener(e -> {
-            FrameAccueil accueil = (FrameAccueil) SwingUtilities.getWindowAncestor(this);
-            FrameCalque fenetreCalque = new FrameCalque(accueil);
-            accueil.setVisible(false);
-            fenetreCalque.setVisible(true);
-        });
 
     }
 
@@ -72,6 +66,11 @@ public class PanelOption extends JPanel implements ActionListener
         if(e.getSource() == this.btnDecoupe)
         {
             this.frame.ActiveFrameDecoupe();
+        }
+
+        if(e.getSource() == this.btnCalque)
+        {
+            this.frame.ActiveFrameCalque();
         }
 
         if(e.getSource() == this.btnQuitter)

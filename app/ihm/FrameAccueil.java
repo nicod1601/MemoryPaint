@@ -1,12 +1,10 @@
 package app.ihm;
 
-import javax.swing.*;
-
 import app.Controleur;
 import app.ihm.Calque.FrameCalque;
 import app.ihm.Decoupe.FrameDecoupe;
-
 import java.awt.*;
+import javax.swing.*;
 
 public class FrameAccueil extends JFrame
 {
@@ -14,6 +12,7 @@ public class FrameAccueil extends JFrame
     private PanelOption panelOption;
 
     private FrameDecoupe frameDec;
+    private FrameCalque frameCalque;
 
     private Controleur ctrl;
 
@@ -39,6 +38,7 @@ public class FrameAccueil extends JFrame
         this.panelOption = new PanelOption(this);
 
         this.frameDec = new FrameDecoupe(this.ctrl, this);
+        this.frameCalque = new FrameCalque(this.ctrl, this);
 
 
 
@@ -61,6 +61,19 @@ public class FrameAccueil extends JFrame
         this.setVisible(true);
     }
 
+    public void ActiveFrameCalque()
+    {
+        if(this.frameCalque.isVisible())
+        {
+            this.frameCalque.setVisible(false);
+            this.setVisible(true);
+        }
+        else
+        {
+            this.frameCalque.setVisible(true);
+            this.setVisible(false);
+        }
+    }
 
     public void ActiveFrameDecoupe()
     {
