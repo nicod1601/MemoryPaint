@@ -20,9 +20,14 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     private Point fin;
     private Rectangle selection;
 
+
+    private final FrameDecoupe frame;
+
     
-    public PanelImage()
+    public PanelImage(FrameDecoupe frame)
     {
+        this.frame = frame;
+
         this.image = null;
         this.modeContour = false;
         this.debut = null;
@@ -118,6 +123,9 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
                                      Math.abs(b.x - a.x), Math.abs(b.y - a.y));
         
         selection = (rect.width > 0 && rect.height > 0) ? rect : null;
+
+
+        this.frame.decoupage(a.x, a.y, b.x, b.y);
 
         debut = null;
         fin = null;

@@ -36,7 +36,7 @@ public class FrameDecoupe extends JFrame
 
         this.modeSelect = false;
 
-        this.panelImage = new PanelImage();
+        this.panelImage = new PanelImage(this);
         this.panelListDecoupe = new PanelListDecoupe(this.panelImage);
         this.panelMenu = new PanelMenu(this);
 
@@ -82,6 +82,11 @@ public class FrameDecoupe extends JFrame
         this.setVisible(false);
         this.frameAccueil.setVisible(true);
         
+    }
+
+    public void decoupage(int x1, int y1, int x2, int y2)
+    {
+        this.ctrl.decoupage(x1, y1, x2, y2);
     }
 
 }
