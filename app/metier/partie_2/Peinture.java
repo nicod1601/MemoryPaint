@@ -3,6 +3,8 @@ package app.metier.partie_2;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.*;
+import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
 
 public class Peinture
 {
@@ -96,6 +98,11 @@ public class Peinture
 		return calqueActif;
 	}
 
+	public int obtenirIndexCalqueActif()
+	{
+		return calques.indexOf(calqueActif);
+	}
+
 	public int obtenirCouleurActuelle()
 	{
 		return couleurActuelle;
@@ -114,6 +121,20 @@ public class Peinture
 	public int nbCalques()
 	{
 		return calques.size();
+	}
+
+	public BufferedImage obtenirImageComplete()
+	{
+		BufferedImage image = new BufferedImage(
+			this.calqueActif.obtenirLargeur(), this.calqueActif.obtenirHauteur(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D contexte = image.createGraphics();
+		List<Calque> calques = this.obtenirCalques();
+		for (int index = calques.size() - 1; index >= 0; index--)
+		{
+			contexte.drawImage(calques.get(index).obtenirImage(), 0, 0, null);
+		}
+		contexte.dispose();
+		return image;
 	}
 
 	// setters
