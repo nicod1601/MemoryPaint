@@ -12,19 +12,24 @@ public class PanelMenu extends JPanel implements ActionListener
 {
     private JButton btnContoure;
     private JButton btnImportIMG;
+    private JButton btnRetour;
     private final FrameDecoupe frameDecoupe;
 
     public PanelMenu(FrameDecoupe frameDecoupe)
     {
         this.frameDecoupe = frameDecoupe;
-        this.btnContoure = new JButton("Contoure");
+        this.btnContoure = new JButton("✂");
+        this.btnContoure.setEnabled(false);
         this.btnImportIMG = new JButton("Importer");
+        this.btnRetour = new JButton("↩︎");
 
         this.add(this.btnContoure);
         this.add(this.btnImportIMG);
+        this.add(this.btnRetour);
 
         this.btnImportIMG.addActionListener(this);
         this.btnContoure.addActionListener(this);
+        this.btnRetour.addActionListener(this);
     }
 
     public void actionPerformed(ActionEvent event)
@@ -57,6 +62,8 @@ public class PanelMenu extends JPanel implements ActionListener
                 }
 
                 this.frameDecoupe.ajouterImageImportee(image);
+                this.btnContoure.setEnabled(true);
+                this.btnImportIMG.setEnabled(false);
             }
             catch (IOException exception)
             {
@@ -72,6 +79,11 @@ public class PanelMenu extends JPanel implements ActionListener
         if(event.getSource() == this.btnContoure)
         {
             this.frameDecoupe.ActiveModeSelection();
+        }
+
+        if(event.getSource() == this.btnRetour)
+        {
+            this.frameDecoupe.retourFrameAccueil();
         }
     }
 }

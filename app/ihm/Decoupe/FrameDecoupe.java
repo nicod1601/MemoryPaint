@@ -1,12 +1,15 @@
 package app.ihm.Decoupe;
 
 import java.awt.BorderLayout;
+import java.awt.Image;
+import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
 import javax.swing.*;
 
 import app.Controleur;
+import app.ihm.FrameAccueil;
 
 public class FrameDecoupe extends JFrame
 {
@@ -17,14 +20,19 @@ public class FrameDecoupe extends JFrame
     private boolean modeSelect;
 
     private Controleur ctrl;
+    private FrameAccueil frameAccueil;
 
-    public FrameDecoupe(Controleur ctrl)
+    public FrameDecoupe(Controleur ctrl, FrameAccueil frameAccueil)
     {
         this.ctrl = ctrl;
+        this.frameAccueil = frameAccueil;
         this.setTitle("Decoupe");
-        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        this.setSize(1000, 700);
+        Image icon = Toolkit.getDefaultToolkit().getImage("./images/logo/icone.png");
+        this.setIconImage(icon);
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setSize(800, 610);
         this.setLocationRelativeTo(null);
+        this.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         this.modeSelect = false;
 
@@ -67,6 +75,13 @@ public class FrameDecoupe extends JFrame
             modeSelect = true;
             this.panelImage.setModeContour(true);
         }
+    }
+
+    public void retourFrameAccueil()
+    {
+        this.setVisible(false);
+        this.frameAccueil.setVisible(true);
+        
     }
 
 }

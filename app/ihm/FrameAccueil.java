@@ -23,8 +23,8 @@ public class FrameAccueil extends JFrame
         this.ctrl = ctrl;
 
         this.setTitle("MemoryPaint");
-        //Image icon = Toolkit.getDefaultToolkit().getImage("./img/logo.png");
-        //this.setIconImage(icon);
+        Image icon = Toolkit.getDefaultToolkit().getImage("./images/logo/icone.png");
+        this.setIconImage(icon);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(800, 610);
         this.setLocationRelativeTo(null);
@@ -38,7 +38,7 @@ public class FrameAccueil extends JFrame
         this.panelTitre  = new PanelTitre();
         this.panelOption = new PanelOption(this);
 
-        this.frameDec = new FrameDecoupe(this.ctrl);
+        this.frameDec = new FrameDecoupe(this.ctrl, this);
 
 
 

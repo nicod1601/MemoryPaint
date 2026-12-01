@@ -3,6 +3,7 @@ package app.ihm;
 import javax.swing.*;
 
 import app.ihm.Calque.FrameCalque;
+import ihm.style.Theme;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -28,13 +29,14 @@ public class PanelOption extends JPanel implements ActionListener
         JPanel grille = new JPanel();
         grille.setLayout(new BoxLayout(grille, BoxLayout.Y_AXIS));
 
-        this.btnCalque = new JButton("Calque");
+        this.btnCalque = Theme.button("Calque", Theme.ACCENT);
         this.btnCalque.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
 
-        this.btnDecoupe = new JButton("Decoupe");
+        this.btnDecoupe = Theme.button("Decoupe", Theme.ACCENT);
         this.btnDecoupe.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        this.btnQuitter = new JButton("Quitter");
+        this.btnQuitter = Theme.button("Quitter", Theme.DANGER);
         this.btnQuitter.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         /*---------------------------*/
