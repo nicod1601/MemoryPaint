@@ -37,7 +37,16 @@ public class FrameCalque extends JFrame
 		panneauDroit.setPreferredSize(new Dimension(300, 0));
 		panneauDroit.add(new PanelOutils(controleur, panneauDessin::repaint), BorderLayout.NORTH);
 		panneauDroit.add(creerPanelCalques(panneauDessin), BorderLayout.CENTER);
-		this.add(panneauDroit, BorderLayout.EAST);
+
+		javax.swing.JScrollPane defilementApercu = new javax.swing.JScrollPane(
+			new PanelApercuCalques(controleur));
+		defilementApercu.setPreferredSize(new Dimension(190, 0));
+		defilementApercu.getVerticalScrollBar().setUnitIncrement(16);
+
+		JPanel zoneEst = new JPanel(new BorderLayout(8, 0));
+		zoneEst.add(defilementApercu, BorderLayout.WEST);
+		zoneEst.add(panneauDroit, BorderLayout.CENTER);
+		this.add(zoneEst, BorderLayout.EAST);
 
 		this.setSize(1280, 760);
 		this.setLocationRelativeTo(frameAccueil);
@@ -64,7 +73,7 @@ public class FrameCalque extends JFrame
 		actualiserListeCalques();
 		panneau.add(panneauCalques, BorderLayout.NORTH);
 
-		JPanel actions = new JPanel(new java.awt.GridLayout(2, 2, 4, 4));
+		JPanel actions = new JPanel(new java.awt.GridLayout(1, 2, 4, 4));
 		JButton ajouter = new JButton("Ajouter");
 		ajouter.addActionListener(evenement -> {
 			controleur.ajouterCalquePeinture();
@@ -83,14 +92,8 @@ public class FrameCalque extends JFrame
 				javax.swing.JOptionPane.showMessageDialog(this, e.getMessage());
 			}
 		});
-		JButton monter = new JButton("Monter");
-		monter.addActionListener(evenement -> deplacerCalque(-1));
-		JButton descendre = new JButton("Descendre");
-		descendre.addActionListener(evenement -> deplacerCalque(1));
 		actions.add(ajouter);
 		actions.add(supprimer);
-		actions.add(monter);
-		actions.add(descendre);
 		panneau.add(actions, BorderLayout.SOUTH);
 		return panneau;
 	}
@@ -102,17 +105,40 @@ public class FrameCalque extends JFrame
 		int actif = trouverIndexCalqueActif();
 		for (int i = 0; i < controleur.obtenirNombreCalques(); i++)
 		{
-			String nom = i == 0 ? "Calque 1 (devant)"
-				: i == controleur.obtenirNombreCalques() - 1 ? "Calque " + (i + 1) + " (fond)"
-				: "Calque " + (i + 1);
-			JRadioButton boutonCalque = new JRadioButton(nom, i == actif);
 			final int indexCalque = i;
+			JPanel ligne = new JPanel(new java.awt.BorderLayout(4, 0));
+
+			javax.swing.JCheckBox visible = new javax.swing.JCheckBox(
+				"", controleur.estCalqueVisible(i));
+			visible.setToolTipText("Afficher / masquer le calque");
+			visible.addActionListener(evenement -> {
+				controleur.definirCalqueVisible(indexCalque, visible.isSelected());
+				panneauDessin.repaint();
+			});
+			ligne.add(visible, BorderLayout.WEST);
+
+			JRadioButton boutonCalque = new JRadioButton("Calque " + (i + 1), i == actif);
 			boutonCalque.addActionListener(evenement -> {
 				controleur.definirCalquePeinture(indexCalque);
 				panneauDessin.repaint();
 			});
 			groupeCalques.add(boutonCalque);
-			panneauCalques.add(boutonCalque);
+			ligne.add(boutonCalque, BorderLayout.CENTER);
+
+			JPanel fleches = new JPanel(new java.awt.GridLayout(1, 2, 2, 0));
+			JButton gauche = new JButton("\u25B2");
+			gauche.setMargin(new java.awt.Insets(0, 4, 0, 4));
+			gauche.setEnabled(i > 0);
+			gauche.addActionListener(evenement -> deplacerCalque(indexCalque, -1));
+			JButton droite = new JButton("\u25BC");
+			droite.setMargin(new java.awt.Insets(0, 4, 0, 4));
+			droite.setEnabled(i < controleur.obtenirNombreCalques() - 1);
+			droite.addActionListener(evenement -> deplacerCalque(indexCalque, 1));
+			fleches.add(gauche);
+			fleches.add(droite);
+			ligne.add(fleches, BorderLayout.EAST);
+
+			panneauCalques.add(ligne);
 		}
 		panneauCalques.revalidate();
 		panneauCalques.repaint();
@@ -139,15 +165,19 @@ public class FrameCalque extends JFrame
 		return controleur.obtenirIndexCalqueActif();
 	}
 
-	private void deplacerCalque(int decalage)
+	private void deplacerCalque(int index, int decalage)
 	{
-		int index = obtenirIndexCalqueSelectionne();
 		int destination = index + decalage;
 		if (destination < 0 || destination >= controleur.obtenirNombreCalques())
 		{
 			return;
 		}
+		boolean actifDeplace = index == trouverIndexCalqueActif();
 		controleur.changerOrdreCalquePeinture(index, destination);
+		if (actifDeplace)
+		{
+			controleur.definirCalquePeinture(destination);
+		}
 		actualiserListeCalques();
 	}
 }

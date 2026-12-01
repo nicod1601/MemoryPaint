@@ -69,8 +69,12 @@ public class Peinture
 		{
 			throw new IllegalArgumentException("Index de calque invalide.");
 		}
-		calques.remove(index);
-		if (calqueActif == calques.get(index))
+		if (calques.size() <= 1)
+		{
+			throw new IllegalStateException("Impossible de supprimer le dernier calque.");
+		}
+		Calque supprime = calques.remove(index);
+		if (calqueActif == supprime)
 		{
 			calqueActif = calques.get(0); // définir le premier calque comme actif si le calque actif est supprimé
 		}
@@ -131,7 +135,10 @@ public class Peinture
 		List<Calque> calques = this.obtenirCalques();
 		for (int index = calques.size() - 1; index >= 0; index--)
 		{
-			contexte.drawImage(calques.get(index).obtenirImage(), 0, 0, null);
+			if (calques.get(index).estVisible())
+			{
+				contexte.drawImage(calques.get(index).obtenirImage(), 0, 0, null);
+			}
 		}
 		contexte.dispose();
 		return image;

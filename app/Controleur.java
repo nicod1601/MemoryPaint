@@ -50,6 +50,12 @@ public class Controleur
 	public void definirOutilPeinture(Outil outil) { peinture.definirOutilActif(outil); }
 	public void definirCalquePeinture(int index) { peinture.definirCalqueActif(index); }
 	public void ajouterCalquePeinture() { peinture.ajouterCalque(); }
+	public BufferedImage obtenirImageCalque(int index) { return peinture.obtenirCalques().get(index).obtenirImage(); }
+	public boolean estCalqueVisible(int index) { return peinture.obtenirCalques().get(index).estVisible(); }
+	public void definirCalqueVisible(int index, boolean visible)
+	{
+		peinture.obtenirCalques().get(index).definirVisible(visible);
+	}
 	public void supprimerCalquePeinture(int index) { peinture.supprimerCalque(index); }
 	public void changerOrdreCalquePeinture(int source, int destination)
 	{

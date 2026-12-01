@@ -6,6 +6,17 @@ import java.awt.image.BufferedImage;
 public class Calque
 {
 	private final BufferedImage image;
+	private boolean visible = true;
+
+	public boolean estVisible()
+	{
+		return visible;
+	}
+
+	public void definirVisible(boolean visible)
+	{
+		this.visible = visible;
+	}
 
 	public Calque(int largeur, int hauteur)
 	{
