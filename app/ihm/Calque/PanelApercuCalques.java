@@ -1,6 +1,5 @@
 package app.ihm.Calque;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -10,6 +9,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import app.Controleur;
+import ihm.style.Theme;
 
 public class PanelApercuCalques extends JPanel
 {
@@ -24,7 +24,12 @@ public class PanelApercuCalques extends JPanel
 	public PanelApercuCalques(Controleur controleur)
 	{
 		this.controleur = controleur;
-		setBorder(BorderFactory.createTitledBorder("Aperçu des calques"));
+		javax.swing.border.TitledBorder bordure = BorderFactory.createTitledBorder(
+			BorderFactory.createLineBorder(Theme.BORDER), "Aperçu des calques");
+		bordure.setTitleColor(Theme.TEXT);
+		setBorder(bordure);
+		setBackground(Theme.PANEL);
+		setForeground(Theme.TEXT);
 		minuteur = new Timer(300, evenement -> {
 			actualiserTaille();
 			repaint();
@@ -77,7 +82,7 @@ public class PanelApercuCalques extends JPanel
 		int y = 22;
 		for (int i = 0; i < controleur.obtenirNombreCalques(); i++)
 		{
-			g.setColor(Color.BLACK);
+			g.setColor(Theme.TEXT);
 			String titre = "Calque " + (i + 1) + (i == actif ? " (actif)" : "");
 			if (!controleur.estCalqueVisible(i))
 			{
@@ -89,7 +94,7 @@ public class PanelApercuCalques extends JPanel
 			dessinerDamier(g, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette);
 			BufferedImage image = controleur.obtenirImageCalque(i);
 			g.drawImage(image, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette, null);
-			g.setColor(i == actif ? new Color(0, 120, 255) : Color.GRAY);
+			g.setColor(i == actif ? Theme.ACCENT : Theme.BORDER);
 			g.drawRect(ESPACE + 4, yVignette, LARGEUR_VIGNETTE - 1, hauteurVignette - 1);
 			y += HAUTEUR_TITRE + hauteurVignette + ESPACE;
 		}
@@ -104,7 +109,7 @@ public class PanelApercuCalques extends JPanel
 			for (int x = 0; x < largeur; x += tailleCase)
 			{
 				g.setColor(((x / tailleCase) + (y / tailleCase)) % 2 == 0
-					? new Color(245, 245, 245) : new Color(220, 220, 220));
+					? Theme.EDITOR_BG : Theme.PANEL_ALT);
 				g.fillRect(x0 + x, y0 + y,
 					Math.min(tailleCase, largeur - x), Math.min(tailleCase, hauteur - y));
 			}

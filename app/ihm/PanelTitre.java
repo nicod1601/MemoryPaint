@@ -13,7 +13,7 @@ public class PanelTitre extends JPanel
     public PanelTitre()
     {
         this.setLayout(new FlowLayout(FlowLayout.CENTER));
-        this.setBackground(Theme.PANEL);
+        this.setBackground(Theme.HEADER_BG);
 
         this.titre = Theme.labelTitle("MemoryPaint");
 

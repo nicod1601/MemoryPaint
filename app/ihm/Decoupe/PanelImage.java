@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.*;
 import java.io.File;
+import ihm.style.Theme;
 
 
 public class PanelImage extends JPanel implements MouseListener, MouseMotionListener
@@ -28,6 +29,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     public PanelImage(FrameDecoupe frame)
     {
         this.frame = frame;
+        this.setBackground(Theme.EDITOR_BG);
 
         this.image = null;
         this.modeContour = false;
@@ -80,7 +82,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
         // Cadre en pointillés
         if (this.debut != null && this.fin != null)
         {
-            g2.setColor(Color.BLUE);
+            g2.setColor(Theme.ACCENT);
             g2.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
                                          10f, new float[]{6f, 4f}, 0f));
             g2.drawRect(Math.min(this.debut.x, this.fin.x),

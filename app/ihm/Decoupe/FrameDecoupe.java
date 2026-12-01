@@ -10,6 +10,7 @@ import javax.swing.*;
 
 import app.Controleur;
 import app.ihm.FrameAccueil;
+import ihm.style.Theme;
 
 public class FrameDecoupe extends JFrame
 {
@@ -30,6 +31,7 @@ public class FrameDecoupe extends JFrame
         Image icon = Toolkit.getDefaultToolkit().getImage("./images/logo/icone.png");
         this.setIconImage(icon);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.getContentPane().setBackground(Theme.BACKGROUND);
         this.setSize(800, 610);
         this.setLocationRelativeTo(null);
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -45,6 +47,9 @@ public class FrameDecoupe extends JFrame
         this.add(this.panelMenu, BorderLayout.NORTH);
        
         JScrollPane listeDefilante = new JScrollPane(this.panelListDecoupe);
+        listeDefilante.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        listeDefilante.setBackground(Theme.PANEL);
+        listeDefilante.getViewport().setBackground(Theme.PANEL);
         listeDefilante.setPreferredSize(new java.awt.Dimension(190, 0));
         listeDefilante.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         this.add(listeDefilante, BorderLayout.WEST);

@@ -17,6 +17,8 @@ import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.border.TitledBorder;
+import ihm.style.Theme;
 
 public class PanelListDecoupe extends JPanel
 {
@@ -33,8 +35,13 @@ public class PanelListDecoupe extends JPanel
         this.panelImage = panelImage;
         this.listImageDecoupe = new ArrayList<>();
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        this.setBackground(Theme.PANEL);
+        this.setForeground(Theme.TEXT);
+        TitledBorder bordureTitre = BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Theme.BORDER), "Images");
+        bordureTitre.setTitleColor(Theme.TEXT);
         this.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createTitledBorder("Images"),
+            bordureTitre,
             BorderFactory.createEmptyBorder(8, 8, 8, 8)));
     }
 
@@ -48,6 +55,9 @@ public class PanelListDecoupe extends JPanel
         boutonImage.setHorizontalTextPosition(SwingConstants.CENTER);
         boutonImage.setVerticalTextPosition(SwingConstants.BOTTOM);
         boutonImage.setAlignmentX(CENTER_ALIGNMENT);
+        boutonImage.setBackground(Theme.PANEL_ALT);
+        boutonImage.setForeground(Theme.TEXT);
+        boutonImage.setOpaque(true);
         boutonImage.setMaximumSize(new Dimension(LARGEUR_MAX_BOUTON, HAUTEUR_MAX_BOUTON));
         boutonImage.setToolTipText("Afficher cette image");
         boutonImage.addActionListener(event -> this.panelImage.setImage(image));

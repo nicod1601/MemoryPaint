@@ -31,7 +31,7 @@ public class FrameAccueil extends JFrame
         this.setLocationRelativeTo(null);
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
-        this.setBackground(Theme.BACKGROUND);
+        this.getContentPane().setBackground(Theme.BACKGROUND);
 
 
 

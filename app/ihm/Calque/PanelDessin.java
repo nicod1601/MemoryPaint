@@ -1,7 +1,6 @@
 package app.ihm.Calque;
 
 import java.awt.BasicStroke;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -14,6 +13,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import app.Controleur;
+import ihm.style.Theme;
 
 public class PanelDessin extends JPanel
 {
@@ -24,8 +24,8 @@ public class PanelDessin extends JPanel
 	public PanelDessin(Controleur controleur)
 	{
 		this.controleur = controleur;
-		setBackground(Color.WHITE);
-		setBorder(BorderFactory.createLineBorder(Color.GRAY));
+		setBackground(Theme.EDITOR_BG);
+		setBorder(BorderFactory.createLineBorder(Theme.BORDER));
 		setPreferredSize(new Dimension(
 			controleur.obtenirLargeurPeinture(),
 			controleur.obtenirHauteurPeinture()));
@@ -97,8 +97,8 @@ public class PanelDessin extends JPanel
 			{
 				boolean caseClaire = ((x / tailleCase) + (y / tailleCase)) % 2 == 0;
 				contexteGraphique.setColor(caseClaire
-					? new Color(245, 245, 245)
-					: new Color(220, 220, 220));
+					? Theme.EDITOR_BG
+					: Theme.PANEL_ALT);
 				contexteGraphique.fillRect(x, y, tailleCase, tailleCase);
 			}
 		}
@@ -111,10 +111,10 @@ public class PanelDessin extends JPanel
 			return;
 		}
 
-		contexteGraphique.setColor(new Color(0, 120, 255, 55));
+		contexteGraphique.setColor(Theme.SELECT_BG);
 		contexteGraphique.fillRect(
 			selection.x, selection.y, selection.width, selection.height);
-		contexteGraphique.setColor(new Color(0, 90, 220));
+		contexteGraphique.setColor(Theme.ACCENT);
 		contexteGraphique.setStroke(new BasicStroke(
 			1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
 			10.0f, new float[] {5.0f, 4.0f}, 0.0f));

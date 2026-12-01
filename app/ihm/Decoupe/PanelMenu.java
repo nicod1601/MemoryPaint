@@ -8,6 +8,8 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import ihm.style.Theme;
+
 public class PanelMenu extends JPanel implements ActionListener
 {
     private JButton btnContoure;
@@ -18,10 +20,14 @@ public class PanelMenu extends JPanel implements ActionListener
     public PanelMenu(FrameDecoupe frameDecoupe)
     {
         this.frameDecoupe = frameDecoupe;
-        this.btnContoure = new JButton("✂");
+
+        this.setBackground(Theme.PANEL);
+
+
+        this.btnContoure = Theme.button("✂", Theme.ACCENT);
         this.btnContoure.setEnabled(false);
-        this.btnImportIMG = new JButton("Importer");
-        this.btnRetour = new JButton("↩︎");
+        this.btnImportIMG = Theme.button("Importer", Theme.ACCENT_SOFT);
+        this.btnRetour = Theme.button("↩︎", Theme.ACCENT);
 
         this.add(this.btnContoure);
         this.add(this.btnImportIMG);

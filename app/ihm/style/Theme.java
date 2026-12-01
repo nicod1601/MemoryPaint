@@ -14,22 +14,22 @@ import javax.swing.border.Border;
 public class Theme
 {
 	// ── Palette — Dark Graph Theory ───────────────────────────────────────────
-	public static final Color BACKGROUND  = new Color( 22,  28,  42);
-	public static final Color PANEL       = new Color( 30,  38,  56);
-	public static final Color PANEL_ALT   = new Color( 42,  54,  80);
+	public static final Color BACKGROUND  = new Color(235, 245, 255);
+	public static final Color PANEL       = new Color(255, 255, 255);
+	public static final Color PANEL_ALT   = new Color(218, 237, 255);
 	// Fond dédié à l'éditeur de texte — plus clair pour la lisibilité
-	public static final Color EDITOR_BG   = new Color( 26,  34,  52);
-	public static final Color ACCENT      = new Color(  0, 200, 180);
-	public static final Color ACCENT_SOFT = new Color(  0, 200, 180,  25);
-	public static final Color SUCCESS     = new Color( 60, 220, 130);
-	public static final Color DANGER      = new Color(255,  90,  90);
-	public static final Color WARNING     = new Color(255, 190,  60);
-	public static final Color TEXT        = new Color(220, 228, 242);
-	public static final Color TEXT_MUTED  = new Color(140, 158, 190);
-	public static final Color BORDER      = new Color( 52,  66,  95);
-	public static final Color HEADER_BG   = new Color( 26,  33,  50);
-	public static final Color SELECT_BG   = new Color(  0, 200, 180,  35);
-	public static final Color SELECT_FG   = new Color(  0, 230, 210);
+	public static final Color EDITOR_BG   = new Color(250, 253, 255);
+	public static final Color ACCENT      = new Color(  0, 119, 255);
+	public static final Color ACCENT_SOFT = new Color(242, 135,   0);
+	public static final Color SUCCESS     = new Color( 36, 178,  78);
+	public static final Color DANGER      = new Color(235,  52,  61);
+	public static final Color WARNING     = new Color(246, 156,   0);
+	public static final Color TEXT        = new Color( 20,  43,  78);
+	public static final Color TEXT_MUTED  = new Color( 72, 101, 137);
+	public static final Color BORDER      = new Color(155, 199, 244);
+	public static final Color HEADER_BG   = new Color(208, 231, 255);
+	public static final Color SELECT_BG   = new Color(  0, 119, 255,  55);
+	public static final Color SELECT_FG   = new Color(  0,  73, 170);
 
 	// ── Polices — inchangées pour garder les emojis ───────────────────────────
 	public static final Font FONT_NORMAL = loadSans(Font.PLAIN,  13);
