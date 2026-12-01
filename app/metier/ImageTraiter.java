@@ -73,15 +73,8 @@ public class ImageTraiter
                     return null;
                 }
 
-                // Type d'image
-                int typeImage = source.getType();
-                if (typeImage == BufferedImage.TYPE_CUSTOM)
-                {
-                    typeImage = BufferedImage.TYPE_INT_RGB;
-                }
-
-                // Création de l'image de destination
-                BufferedImage dest = new BufferedImage(largeur, hauteur, typeImage);
+                // L'image de destination doit conserver le canal alpha.
+                BufferedImage dest = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
                 if (this.couleurFond == null)
                 {
                     this.couleurFond = source.getRGB(0, 0);
