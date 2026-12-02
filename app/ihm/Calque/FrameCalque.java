@@ -3,46 +3,88 @@ package app.ihm.Calque;
 import app.Controleur;
 import app.ihm.FrameAccueil;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
+import javax.swing.JCheckBox;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
 import ihm.style.Theme;
 
 public class FrameCalque extends JFrame
 {
-	private final FrameAccueil frameAccueil;
-	private final Controleur controleur;
-	private JPanel panneauCalques;
-	private ButtonGroup groupeCalques;
-	private PanelDessin panneauDessin;
+	private static final long serialVersionUID = 1L;
 
-	public FrameCalque(Controleur controleur, FrameAccueil frameAccueil)
+	private final FrameAccueil frame;
+	private final Controleur ctrl;
+	
+	
+	/*private ButtonGroup groupeCalques;
+
+
+	private PanelApercuCalques panelApercuCalques;
+	private PanelOutils panelOutils;
+	private PanelDessin panelDessin;
+	private final JPanel listePanelCalques;
+	private final PanelDessin panneauDessin;*/
+
+	private PanelOutils panelOutils;
+
+	public FrameCalque(Controleur ctrl, FrameAccueil frame)
 	{
-		this.frameAccueil = frameAccueil;
-		this.controleur = controleur;
-		this.setTitle("Test de peinture - partie 2");
+
+
+		this.frame = frame;
+		this.ctrl = ctrl;
+		this.setTitle("Peinture - Gestion des calques");
 		this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		this.setLayout(new BorderLayout(12, 12));
+		this.setLayout(new GridLayout(1, 3, 8, 0));
 		this.getContentPane().setBackground(Theme.BACKGROUND);
+		this.setLocationRelativeTo(frame);
 		this.setMinimumSize(new Dimension(900, 600));
+		this.setSize(1280, 760);
 
-		panneauDessin = new PanelDessin(controleur);
-		this.add(panneauDessin, BorderLayout.CENTER);
 
+		
+		//this.panelDessin = new PanelDessin(ctrl);
+		//this.listePanelCalques = new JPanel(new GridLayout(1, 1, 0, 8));
+
+		this.panelOutils = new PanelOutils(ctrl);
+
+		
+
+		//this.add(this.panelDessin, BorderLayout.CENTER);
+		//this.add(this.listePanelCalques, BorderLayout.EAST);
+		this.add(new JPanel());
+		this.add(new JPanel());
+		this.add(this.panelOutils);
+
+		
+		
+		//this.ajouterEcouteurFermeture();
+	}
+
+	/*private JPanel creerZoneOutils()
+	{
 		JPanel panneauDroit = new JPanel(new BorderLayout(8, 12));
 		panneauDroit.setBackground(Theme.BACKGROUND);
 		panneauDroit.setPreferredSize(new Dimension(300, 0));
-		panneauDroit.add(new PanelOutils(controleur, panneauDessin::repaint), BorderLayout.NORTH);
-		panneauDroit.add(creerPanelCalques(panneauDessin), BorderLayout.CENTER);
+		panneauDroit.add(
+			new PanelOutils(this.ctrl, this.panelDessin::repaint),
+			BorderLayout.NORTH);
+		panneauDroit.add(this.creerPanelCalques(), BorderLayout.CENTER);
 
-		javax.swing.JScrollPane defilementApercu = new javax.swing.JScrollPane(
-			new PanelApercuCalques(controleur));
+		JScrollPane defilementApercu = new JScrollPane(
+			new PanelApercuCalques(this.ctrl));
 		defilementApercu.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
 		defilementApercu.setBackground(Theme.PANEL);
 		defilementApercu.getViewport().setBackground(Theme.PANEL);
@@ -53,129 +95,142 @@ public class FrameCalque extends JFrame
 		zoneEst.setBackground(Theme.BACKGROUND);
 		zoneEst.add(defilementApercu, BorderLayout.WEST);
 		zoneEst.add(panneauDroit, BorderLayout.CENTER);
-		this.add(zoneEst, BorderLayout.EAST);
-
-		this.setSize(1280, 760);
-		this.setLocationRelativeTo(frameAccueil);
-		this.addWindowListener(new WindowAdapter()
-		{
-			@Override
-			public void windowClosed(WindowEvent e)
-			{
-				if (FrameCalque.this.frameAccueil != null)
-				{
-					FrameCalque.this.frameAccueil.setVisible(true);
-				}
-			}
-		});
+		return zoneEst;
 	}
 
-	private JPanel creerPanelCalques(PanelDessin panneauDessin)
+	private JPanel creerPanelCalques()
 	{
 		JPanel panneau = new JPanel(new BorderLayout(8, 8));
 		panneau.setBackground(Theme.PANEL);
+
 		javax.swing.border.TitledBorder bordure = BorderFactory.createTitledBorder(
 			BorderFactory.createLineBorder(Theme.BORDER), "Calque actif");
 		bordure.setTitleColor(Theme.TEXT);
 		panneau.setBorder(bordure);
 
-		panneauCalques = new JPanel(new java.awt.GridLayout(0, 1, 0, 8));
-		panneauCalques.setBackground(Theme.PANEL);
-		groupeCalques = new ButtonGroup();
-		actualiserListeCalques();
-		panneau.add(panneauCalques, BorderLayout.NORTH);
+		this.listePanelCalques.setBackground(Theme.PANEL);
+		this.actualiserListeCalques();
+		panneau.add(this.listePanelCalques, BorderLayout.NORTH);
+		panneau.add(this.creerPanneauActions(), BorderLayout.SOUTH);
+		return panneau;
+	}
 
-		JPanel actions = new JPanel(new java.awt.GridLayout(1, 2, 4, 4));
+	private JPanel creerPanneauActions()
+	{
+		JPanel actions = new JPanel(new GridLayout(1, 2, 4, 4));
 		actions.setBackground(Theme.PANEL);
+
 		JButton ajouter = new JButton("Ajouter");
 		ajouter.setBackground(Theme.SUCCESS);
-		ajouter.setForeground(java.awt.Color.WHITE);
-		ajouter.addActionListener(evenement -> {
-			controleur.ajouterCalquePeinture();
-			actualiserListeCalques();
-		});
+		ajouter.setForeground(Color.WHITE);
+		ajouter.addActionListener(event -> this.ajouterCalque());
+
 		JButton supprimer = new JButton("Supprimer");
 		supprimer.setBackground(Theme.DANGER);
-		supprimer.setForeground(java.awt.Color.WHITE);
-		supprimer.addActionListener(evenement -> {
-			int index = obtenirIndexCalqueSelectionne();
-			try
-			{
-				controleur.supprimerCalquePeinture(index);
-				actualiserListeCalques();
-			}
-			catch (IllegalStateException e)
-			{
-				javax.swing.JOptionPane.showMessageDialog(this, e.getMessage());
-			}
-		});
+		supprimer.setForeground(Color.WHITE);
+		supprimer.addActionListener(event -> this.supprimerCalque());
+
 		actions.add(ajouter);
 		actions.add(supprimer);
-		panneau.add(actions, BorderLayout.SOUTH);
-		return panneau;
+		return actions;
+	}
+
+	private void ajouterCalque()
+	{
+		this.controleur.ajouterCalquePeinture();
+		this.actualiserListeCalques();
+	}
+
+	private void supprimerCalque()
+	{
+		try
+		{
+			this.controleur.supprimerCalquePeinture(
+				this.obtenirIndexCalqueSelectionne());
+			this.actualiserListeCalques();
+		}
+		catch (IllegalStateException exception)
+		{
+			JOptionPane.showMessageDialog(this, exception.getMessage());
+		}
 	}
 
 	private void actualiserListeCalques()
 	{
-		panneauCalques.removeAll();
-		groupeCalques = new ButtonGroup();
-		int actif = trouverIndexCalqueActif();
-		for (int i = 0; i < controleur.obtenirNombreCalques(); i++)
+		this.listePanelCalques.removeAll();
+		this.groupeCalques = new ButtonGroup();
+
+		int indexActif = this.controleur.obtenirIndexCalqueActif();
+		for (int index = 0;
+			index < this.controleur.obtenirNombreCalques();
+			index++)
 		{
-			final int indexCalque = i;
-			JPanel ligne = new JPanel(new java.awt.BorderLayout(4, 0));
-			ligne.setBackground(Theme.PANEL);
-
-			javax.swing.JCheckBox visible = new javax.swing.JCheckBox(
-				"", controleur.estCalqueVisible(i));
-			visible.setOpaque(false);
-			visible.setForeground(Theme.TEXT);
-			visible.setToolTipText("Afficher / masquer le calque");
-			visible.addActionListener(evenement -> {
-				controleur.definirCalqueVisible(indexCalque, visible.isSelected());
-				panneauDessin.repaint();
-			});
-			ligne.add(visible, BorderLayout.WEST);
-
-			JRadioButton boutonCalque = new JRadioButton("Calque " + (i + 1), i == actif);
-			boutonCalque.setOpaque(false);
-			boutonCalque.setForeground(Theme.TEXT);
-			boutonCalque.addActionListener(evenement -> {
-				controleur.definirCalquePeinture(indexCalque);
-				panneauDessin.repaint();
-			});
-			groupeCalques.add(boutonCalque);
-			ligne.add(boutonCalque, BorderLayout.CENTER);
-
-			JPanel fleches = new JPanel(new java.awt.GridLayout(1, 2, 2, 0));
-			fleches.setBackground(Theme.PANEL);
-			JButton gauche = new JButton("\u25B2");
-			gauche.setBackground(Theme.PANEL_ALT);
-			gauche.setForeground(Theme.ACCENT);
-			gauche.setMargin(new java.awt.Insets(0, 4, 0, 4));
-			gauche.setEnabled(i > 0);
-			gauche.addActionListener(evenement -> deplacerCalque(indexCalque, -1));
-			JButton droite = new JButton("\u25BC");
-			droite.setBackground(Theme.PANEL_ALT);
-			droite.setForeground(Theme.ACCENT);
-			droite.setMargin(new java.awt.Insets(0, 4, 0, 4));
-			droite.setEnabled(i < controleur.obtenirNombreCalques() - 1);
-			droite.addActionListener(evenement -> deplacerCalque(indexCalque, 1));
-			fleches.add(gauche);
-			fleches.add(droite);
-			ligne.add(fleches, BorderLayout.EAST);
-
-			panneauCalques.add(ligne);
+			this.listePanelCalques.add(this.creerLigneCalque(index, indexActif));
 		}
-		panneauCalques.revalidate();
-		panneauCalques.repaint();
-		panneauDessin.repaint();
+
+		this.listePanelCalques.revalidate();
+		this.listePanelCalques.repaint();
+		this.panneauDessin.repaint();
+	}
+
+	private JPanel creerLigneCalque(int index, int indexActif)
+	{
+		JPanel ligne = new JPanel(new BorderLayout(4, 0));
+		ligne.setBackground(Theme.PANEL);
+
+		JCheckBox visible = new JCheckBox(
+			"", this.controleur.estCalqueVisible(index));
+		visible.setOpaque(false);
+		visible.setForeground(Theme.TEXT);
+		visible.setToolTipText("Afficher / masquer le calque");
+		visible.addActionListener(event -> {
+			this.controleur.definirCalqueVisible(index, visible.isSelected());
+			this.panneauDessin.repaint();
+		});
+		ligne.add(visible, BorderLayout.WEST);
+
+		JRadioButton boutonCalque = new JRadioButton(
+			"Calque " + (index + 1), index == indexActif);
+		boutonCalque.setOpaque(false);
+		boutonCalque.setForeground(Theme.TEXT);
+		boutonCalque.addActionListener(event -> {
+			this.controleur.definirCalquePeinture(index);
+			this.panneauDessin.repaint();
+		});
+		this.groupeCalques.add(boutonCalque);
+		ligne.add(boutonCalque, BorderLayout.CENTER);
+
+		JPanel fleches = new JPanel(new GridLayout(1, 2, 2, 0));
+		fleches.setBackground(Theme.PANEL);
+		fleches.add(this.creerBoutonDeplacement(
+			"\u25B2", index, -1, index > 0));
+		fleches.add(this.creerBoutonDeplacement(
+			"\u25BC", index, 1,
+			index < this.controleur.obtenirNombreCalques() - 1));
+		ligne.add(fleches, BorderLayout.EAST);
+
+		return ligne;
+	}
+
+	private JButton creerBoutonDeplacement(
+		String symbole, int index, int decalage, boolean actif)
+	{
+		JButton bouton = new JButton(symbole);
+		bouton.setBackground(Theme.PANEL_ALT);
+		bouton.setForeground(Theme.ACCENT);
+		bouton.setMargin(new Insets(0, 4, 0, 4));
+		bouton.setEnabled(actif);
+		bouton.addActionListener(
+			event -> this.deplacerCalque(index, decalage));
+		return bouton;
 	}
 
 	private int obtenirIndexCalqueSelectionne()
 	{
-		java.util.Enumeration<javax.swing.AbstractButton> boutons = groupeCalques.getElements();
+		java.util.Enumeration<javax.swing.AbstractButton> boutons =
+			this.groupeCalques.getElements();
 		int index = 0;
+
 		while (boutons.hasMoreElements())
 		{
 			if (boutons.nextElement().isSelected())
@@ -184,28 +239,41 @@ public class FrameCalque extends JFrame
 			}
 			index++;
 		}
-		return 0;
-	}
 
-	private int trouverIndexCalqueActif()
-	{
-		return controleur.obtenirIndexCalqueActif();
+		return 0;
 	}
 
 	private void deplacerCalque(int index, int decalage)
 	{
 		int destination = index + decalage;
-		if (destination < 0 || destination >= controleur.obtenirNombreCalques())
+		if (destination < 0
+			|| destination >= this.controleur.obtenirNombreCalques())
 		{
 			return;
 		}
-		boolean actifDeplace = index == trouverIndexCalqueActif();
-		controleur.changerOrdreCalquePeinture(index, destination);
+
+		boolean actifDeplace = index
+			== this.controleur.obtenirIndexCalqueActif();
+		this.controleur.changerOrdreCalquePeinture(index, destination);
 		if (actifDeplace)
 		{
-			controleur.definirCalquePeinture(destination);
+			this.controleur.definirCalquePeinture(destination);
 		}
-		actualiserListeCalques();
+		this.actualiserListeCalques();
 	}
-}
 
+	private void ajouterEcouteurFermeture()
+	{
+		this.addWindowListener(new WindowAdapter()
+		{
+			@Override
+			public void windowClosed(WindowEvent evenement)
+			{
+				if (FrameCalque.this.frameAccueil != null)
+				{
+					FrameCalque.this.frameAccueil.setVisible(true);
+				}
+			}
+		});
+	}*/
+}

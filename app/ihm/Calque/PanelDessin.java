@@ -18,57 +18,90 @@ import ihm.style.Theme;
 public class PanelDessin extends JPanel
 {
 	private static final long serialVersionUID = 1L;
+	private static final int TAILLE_CASE_DAMIER = 16;
+
 	private final Controleur controleur;
 	private boolean actionSourisEnCours;
 
 	public PanelDessin(Controleur controleur)
 	{
 		this.controleur = controleur;
-		setBackground(Theme.EDITOR_BG);
-		setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-		setPreferredSize(new Dimension(
-			controleur.obtenirLargeurPeinture(),
-			controleur.obtenirHauteurPeinture()));
+		this.configurerApparence();
+		this.ajouterEcouteursSouris();
+	}
 
+	private void configurerApparence()
+	{
+		this.setBackground(Theme.EDITOR_BG);
+		this.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+		this.setPreferredSize(new Dimension(
+			this.controleur.obtenirLargeurPeinture(),
+			this.controleur.obtenirHauteurPeinture()));
+	}
+
+	private void ajouterEcouteursSouris()
+	{
 		MouseAdapter ecouteurSouris = new MouseAdapter()
 		{
 			@Override
 			public void mousePressed(MouseEvent evenement)
 			{
-				if (SwingUtilities.isLeftMouseButton(evenement))
-				{
-					Point point = convertirCoordonnees(evenement);
-					controleur.commencerActionPeinture(point.x, point.y);
-					actionSourisEnCours = true;
-					repaint();
-				}
+				commencerAction(evenement);
 			}
 
 			@Override
 			public void mouseDragged(MouseEvent evenement)
 			{
-				if (actionSourisEnCours)
-				{
-					Point point = convertirCoordonnees(evenement);
-					controleur.continuerActionPeinture(point.x, point.y);
-					repaint();
-				}
+				continuerAction(evenement);
 			}
 
 			@Override
 			public void mouseReleased(MouseEvent evenement)
 			{
-				if (actionSourisEnCours && SwingUtilities.isLeftMouseButton(evenement))
-				{
-					Point point = convertirCoordonnees(evenement);
-					controleur.terminerActionPeinture(point.x, point.y);
-					actionSourisEnCours = false;
-					repaint();
-				}
+				terminerAction(evenement);
 			}
 		};
-		addMouseListener(ecouteurSouris);
-		addMouseMotionListener(ecouteurSouris);
+
+		this.addMouseListener(ecouteurSouris);
+		this.addMouseMotionListener(ecouteurSouris);
+	}
+
+	private void commencerAction(MouseEvent evenement)
+	{
+		if (!SwingUtilities.isLeftMouseButton(evenement))
+		{
+			return;
+		}
+
+		Point point = this.convertirCoordonnees(evenement);
+		this.controleur.commencerActionPeinture(point.x, point.y);
+		this.actionSourisEnCours = true;
+		this.repaint();
+	}
+
+	private void continuerAction(MouseEvent evenement)
+	{
+		if (!this.actionSourisEnCours)
+		{
+			return;
+		}
+
+		Point point = this.convertirCoordonnees(evenement);
+		this.controleur.continuerActionPeinture(point.x, point.y);
+		this.repaint();
+	}
+
+	private void terminerAction(MouseEvent evenement)
+	{
+		if (!this.actionSourisEnCours || !SwingUtilities.isLeftMouseButton(evenement))
+		{
+			return;
+		}
+
+		Point point = this.convertirCoordonnees(evenement);
+		this.controleur.terminerActionPeinture(point.x, point.y);
+		this.actionSourisEnCours = false;
+		this.repaint();
 	}
 
 	@Override
@@ -76,30 +109,44 @@ public class PanelDessin extends JPanel
 	{
 		super.paintComponent(graphismes);
 		Graphics2D contexteGraphique = (Graphics2D) graphismes.create();
-		dessinerFondTransparent(contexteGraphique);
+		try
+		{
+			this.dessinerFondTransparent(contexteGraphique);
+			this.dessinerImageEtSelection(contexteGraphique);
+		}
+		finally
+		{
+			contexteGraphique.dispose();
+		}
+	}
 
-		double echelleX = (double) getWidth() / controleur.obtenirLargeurPeinture();
-		double echelleY = (double) getHeight() / controleur.obtenirHauteurPeinture();
+	private void dessinerImageEtSelection(Graphics2D contexteGraphique)
+	{
+		double echelleX = (double) this.getWidth()
+			/ this.controleur.obtenirLargeurPeinture();
+		double echelleY = (double) this.getHeight()
+			/ this.controleur.obtenirHauteurPeinture();
 		contexteGraphique.scale(echelleX, echelleY);
 
-		BufferedImage image = controleur.obtenirImageComplete();
+		BufferedImage image = this.controleur.obtenirImageComplete();
 		contexteGraphique.drawImage(image, 0, 0, null);
-		dessinerSelection(contexteGraphique, controleur.obtenirZoneSelectionnee());
-		contexteGraphique.dispose();
+		this.dessinerSelection(
+			contexteGraphique, this.controleur.obtenirZoneSelectionnee());
 	}
 
 	private void dessinerFondTransparent(Graphics2D contexteGraphique)
 	{
-		int tailleCase = 16;
-		for (int y = 0; y < getHeight(); y += tailleCase)
+		for (int y = 0; y < this.getHeight(); y += TAILLE_CASE_DAMIER)
 		{
-			for (int x = 0; x < getWidth(); x += tailleCase)
+			for (int x = 0; x < this.getWidth(); x += TAILLE_CASE_DAMIER)
 			{
-				boolean caseClaire = ((x / tailleCase) + (y / tailleCase)) % 2 == 0;
+				boolean caseClaire = ((x / TAILLE_CASE_DAMIER)
+					+ (y / TAILLE_CASE_DAMIER)) % 2 == 0;
 				contexteGraphique.setColor(caseClaire
 					? Theme.EDITOR_BG
 					: Theme.PANEL_ALT);
-				contexteGraphique.fillRect(x, y, tailleCase, tailleCase);
+				contexteGraphique.fillRect(
+					x, y, TAILLE_CASE_DAMIER, TAILLE_CASE_DAMIER);
 			}
 		}
 	}
@@ -125,10 +172,11 @@ public class PanelDessin extends JPanel
 
 	private Point convertirCoordonnees(MouseEvent evenement)
 	{
-		int largeur = controleur.obtenirLargeurPeinture();
-		int hauteur = controleur.obtenirHauteurPeinture();
-		int x = (int) (evenement.getX() * (double) largeur / getWidth());
-		int y = (int) (evenement.getY() * (double) hauteur / getHeight());
+		int largeur = this.controleur.obtenirLargeurPeinture();
+		int hauteur = this.controleur.obtenirHauteurPeinture();
+		int x = (int) (evenement.getX() * (double) largeur / this.getWidth());
+		int y = (int) (evenement.getY() * (double) hauteur / this.getHeight());
+
 		return new Point(
 			Math.max(0, Math.min(x, largeur - 1)),
 			Math.max(0, Math.min(y, hauteur - 1)));

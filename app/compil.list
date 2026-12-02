@@ -8,7 +8,6 @@ metier\partie_2\Outil.java
 metier\partie_2\Calque.java
 ihm\Calque\PanelDessin.java
 ihm\Calque\PanelOutils.java
-ihm\Calque\PanelApercuCalques.java
 ihm\Calque\FrameCalque.java
 ihm\Decoupe\PanelMenu.java
 ihm\Decoupe\PanelListDecoupe.java

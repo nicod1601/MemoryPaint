@@ -17,6 +17,9 @@ public class PanelApercuCalques extends JPanel
 	private static final int LARGEUR_VIGNETTE = 130;
 	private static final int ESPACE = 8;
 	private static final int HAUTEUR_TITRE = 16;
+	private static final int POSITION_INITIALE_Y = 22;
+	private static final int HAUTEUR_SUPPLEMENTAIRE = 40;
+	private static final int TAILLE_CASE_DAMIER = 8;
 
 	private final Controleur controleur;
 	private final Timer minuteur;
@@ -24,94 +27,131 @@ public class PanelApercuCalques extends JPanel
 	public PanelApercuCalques(Controleur controleur)
 	{
 		this.controleur = controleur;
+		this.configurerApparence();
+		this.minuteur = new Timer(300, evenement -> this.actualiserApercu());
+	}
+
+	private void configurerApparence()
+	{
 		javax.swing.border.TitledBorder bordure = BorderFactory.createTitledBorder(
-			BorderFactory.createLineBorder(Theme.BORDER), "Aperçu des calques");
+		BorderFactory.createLineBorder(Theme.BORDER), "Aperçu des calques");
 		bordure.setTitleColor(Theme.TEXT);
-		setBorder(bordure);
-		setBackground(Theme.PANEL);
-		setForeground(Theme.TEXT);
-		minuteur = new Timer(300, evenement -> {
-			actualiserTaille();
-			repaint();
-		});
+		this.setBorder(bordure);
+		this.setBackground(Theme.PANEL);
+		this.setForeground(Theme.TEXT);
 	}
 
-	@Override
-	public void addNotify()
+	
+
+	private void actualiserApercu()
 	{
-		super.addNotify();
-		minuteur.start();
+		this.actualiserTaille();
+		this.repaint();
 	}
 
-	@Override
-	public void removeNotify()
+	private int obtenirHauteurVignette()
 	{
-		minuteur.stop();
-		super.removeNotify();
-	}
-
-	private int hauteurVignette()
-	{
-		return Math.max(1, LARGEUR_VIGNETTE * controleur.obtenirHauteurPeinture()
-			/ controleur.obtenirLargeurPeinture());
+		return Math.max(1, LARGEUR_VIGNETTE * this.controleur.obtenirHauteurPeinture() / this.controleur.obtenirLargeurPeinture());
 	}
 
 	private void actualiserTaille()
 	{
-		int hauteurCellule = HAUTEUR_TITRE + hauteurVignette() + ESPACE;
-		Dimension taille = new Dimension(
-			LARGEUR_VIGNETTE + 2 * ESPACE + 20,
-			controleur.obtenirNombreCalques() * hauteurCellule + 40);
-		if (!taille.equals(getPreferredSize()))
+		int hauteurVignette = this.obtenirHauteurVignette();
+		int hauteurCellule = HAUTEUR_TITRE + hauteurVignette + ESPACE;
+		Dimension taille = new Dimension(LARGEUR_VIGNETTE + 2 * ESPACE + 20, this.controleur.obtenirNombreCalques() * hauteurCellule + HAUTEUR_SUPPLEMENTAIRE);
+
+		if (!taille.equals(this.getPreferredSize()))
 		{
-			setPreferredSize(taille);
-			revalidate();
+			this.setPreferredSize(taille);
+			this.revalidate();
 		}
 	}
 
-	@Override
 	protected void paintComponent(Graphics graphismes)
 	{
 		super.paintComponent(graphismes);
-		Graphics2D g = (Graphics2D) graphismes.create();
-		g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-			RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-
-		int hauteurVignette = hauteurVignette();
-		int actif = controleur.obtenirIndexCalqueActif();
-		int y = 22;
-		for (int i = 0; i < controleur.obtenirNombreCalques(); i++)
+		Graphics2D contexteGraphique = (Graphics2D) graphismes.create();
+		try
 		{
-			g.setColor(Theme.TEXT);
-			String titre = "Calque " + (i + 1) + (i == actif ? " (actif)" : "");
-			if (!controleur.estCalqueVisible(i))
-			{
-				titre += " - masqué";
-			}
-			g.drawString(titre, ESPACE + 4, y + 12);
-
-			int yVignette = y + HAUTEUR_TITRE;
-			dessinerDamier(g, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette);
-			BufferedImage image = controleur.obtenirImageCalque(i);
-			g.drawImage(image, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette, null);
-			g.setColor(i == actif ? Theme.ACCENT : Theme.BORDER);
-			g.drawRect(ESPACE + 4, yVignette, LARGEUR_VIGNETTE - 1, hauteurVignette - 1);
-			y += HAUTEUR_TITRE + hauteurVignette + ESPACE;
+			contexteGraphique.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+			this.dessinerCalques(contexteGraphique);
 		}
-		g.dispose();
+		finally
+		{
+			contexteGraphique.dispose();
+		}
 	}
 
-	private void dessinerDamier(Graphics2D g, int x0, int y0, int largeur, int hauteur)
+	private void dessinerCalques(Graphics2D contexteGraphique)
 	{
-		int tailleCase = 8;
-		for (int y = 0; y < hauteur; y += tailleCase)
+		int hauteurVignette = this.obtenirHauteurVignette();
+		int indexActif = this.controleur.obtenirIndexCalqueActif();
+		int positionY = POSITION_INITIALE_Y;
+
+		for (int index = 0;
+			index < this.controleur.obtenirNombreCalques();
+			index++)
 		{
-			for (int x = 0; x < largeur; x += tailleCase)
+			this.dessinerCalque(
+				contexteGraphique, index, indexActif, positionY, hauteurVignette);
+			positionY += HAUTEUR_TITRE + hauteurVignette + ESPACE;
+		}
+	}
+
+	private void dessinerCalque(
+		Graphics2D contexteGraphique,
+		int index,
+		int indexActif,
+		int positionY,
+		int hauteurVignette)
+	{
+		int positionX = ESPACE + 4;
+		int positionVignetteY = positionY + HAUTEUR_TITRE;
+
+		contexteGraphique.setColor(Theme.TEXT);
+		String titre = "Calque " + (index + 1)
+			+ (index == indexActif ? " (actif)" : "");
+		if (!this.controleur.estCalqueVisible(index))
+		{
+			titre += " - masqué";
+		}
+		contexteGraphique.drawString(titre, positionX, positionY + 12);
+
+		this.dessinerDamier(
+			contexteGraphique, positionX, positionVignetteY,
+			LARGEUR_VIGNETTE, hauteurVignette);
+		BufferedImage image = this.controleur.obtenirImageCalque(index);
+		contexteGraphique.drawImage(
+			image, positionX, positionVignetteY,
+			LARGEUR_VIGNETTE, hauteurVignette, null);
+
+		contexteGraphique.setColor(
+			index == indexActif ? Theme.ACCENT : Theme.BORDER);
+		contexteGraphique.drawRect(
+			positionX, positionVignetteY,
+			LARGEUR_VIGNETTE - 1, hauteurVignette - 1);
+	}
+
+	private void dessinerDamier(
+		Graphics2D contexteGraphique,
+		int origineX,
+		int origineY,
+		int largeur,
+		int hauteur)
+	{
+		for (int y = 0; y < hauteur; y += TAILLE_CASE_DAMIER)
+		{
+			for (int x = 0; x < largeur; x += TAILLE_CASE_DAMIER)
 			{
-				g.setColor(((x / tailleCase) + (y / tailleCase)) % 2 == 0
-					? Theme.EDITOR_BG : Theme.PANEL_ALT);
-				g.fillRect(x0 + x, y0 + y,
-					Math.min(tailleCase, largeur - x), Math.min(tailleCase, hauteur - y));
+				boolean caseClaire = ((x / TAILLE_CASE_DAMIER)
+					+ (y / TAILLE_CASE_DAMIER)) % 2 == 0;
+				contexteGraphique.setColor(caseClaire
+					? Theme.EDITOR_BG
+					: Theme.PANEL_ALT);
+				contexteGraphique.fillRect(
+					origineX + x, origineY + y,
+					Math.min(TAILLE_CASE_DAMIER, largeur - x),
+					Math.min(TAILLE_CASE_DAMIER, hauteur - y));
 			}
 		}
 	}
