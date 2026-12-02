@@ -14,6 +14,7 @@ public class Peinture
 	// pour le calque
 	private ArrayList<Calque> calques;
 	private Calque calqueActif;
+	private int numeroCalque = 1;
 	
 	// pour l'outil
 	private Outil outilActif;
@@ -51,9 +52,9 @@ public class Peinture
 		this.calques = new ArrayList<>();
 
 		// 3 calques par défaut
-		calques.add(new Calque(largeur, hauteur));
-		calques.add(new Calque(largeur, hauteur));
-		calques.add(new Calque(largeur, hauteur));
+		this.ajouterCalque();
+		this.ajouterCalque();
+		this.ajouterCalque();
 
 		this.calqueActif = calques.get(0);
 		this.outilActif = Outil.CRAYON;
@@ -65,7 +66,7 @@ public class Peinture
 	// methodes pour gérer les calques
 	public void ajouterCalque()
 	{
-		calques.add(new Calque(this.largeur, this.hauteur));
+		calques.add(new Calque("Calque " + numeroCalque++, this.largeur, this.hauteur));
 	}
 	
 	public void supprimerCalque(int index)
