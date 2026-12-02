@@ -44,7 +44,7 @@ public class FrameCalque extends JFrame
 		/*---------------------------*/
 
 		this.panelApercu = new PanelApercuCalques(this.ctrl);
-		this.panelDessin = new PanelDessin(this.ctrl);
+		this.panelDessin = new PanelDessin(this.ctrl, this.panelApercu);
 		this.panelOutils = new PanelOutils(this.ctrl);
 
 		this.panelOutils.setPreferredSize(new Dimension(LARGEUR_OUTILS, 0));

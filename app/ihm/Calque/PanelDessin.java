@@ -22,11 +22,13 @@ public class PanelDessin extends JPanel
 	private static final int TAILLE_CASE_DAMIER = 16;
 
 	private final Controleur controleur;
+	private final PanelApercuCalques panelApercu;
 	private boolean actionSourisEnCours;
 
-	public PanelDessin(Controleur controleur)
+	public PanelDessin(Controleur controleur, PanelApercuCalques panelApercu)
 	{
 		this.controleur = controleur;
+		this.panelApercu = panelApercu;
 		this.configurerApparence();
 		this.ajouterEcouteursSouris();
 	}
@@ -78,6 +80,7 @@ public class PanelDessin extends JPanel
 		this.controleur.commencerActionPeinture(point.x, point.y);
 		this.actionSourisEnCours = true;
 		this.repaint();
+		this.panelApercu.actualiser();
 	}
 
 	private void continuerAction(MouseEvent evenement)
@@ -90,6 +93,7 @@ public class PanelDessin extends JPanel
 		Point point = this.convertirCoordonnees(evenement);
 		this.controleur.continuerActionPeinture(point.x, point.y);
 		this.repaint();
+		this.panelApercu.actualiser();
 	}
 
 	private void terminerAction(MouseEvent evenement)
@@ -103,6 +107,7 @@ public class PanelDessin extends JPanel
 		this.controleur.terminerActionPeinture(point.x, point.y);
 		this.actionSourisEnCours = false;
 		this.repaint();
+		this.panelApercu.actualiser();
 	}
 
 	@Override
