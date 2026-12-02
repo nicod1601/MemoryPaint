@@ -5,6 +5,9 @@ import java.awt.Rectangle;
 import java.util.*;
 import java.awt.image.BufferedImage;
 import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 
 public class Peinture
 {
@@ -29,6 +32,8 @@ public class Peinture
 	private boolean collageEnCours;
 	private int dernierX;
 	private int dernierY;
+	private Point debutForme;
+	private Point finForme;
 	private Point debutSelection;
 	private Rectangle zoneSelectionnee;
 	private int[][] pressePapiers;
@@ -214,6 +219,10 @@ public class Peinture
 					zoneSelectionnee = new Rectangle(x, y, 1, 1);
 				}
 				break;
+			case FLECHE:
+			case RECTANGLE:
+				commencerForme(x, y);
+				break;
 			default:
 				throw new IllegalStateException("L’outil actif n’est pas pris en charge.");
 		}
@@ -237,6 +246,10 @@ public class Peinture
 		{
 			zoneSelectionnee = creerRectangle(debutSelection, new Point(x, y));
 		}
+		else if (outilDeLAction == Outil.FLECHE || outilDeLAction == Outil.RECTANGLE)
+		{
+			finForme = new Point(x, y);
+		}
 	}
 
 	public void terminerAction(int x, int y)
@@ -247,6 +260,10 @@ public class Peinture
 		if (outilDeLAction == Outil.SELECTION && !collageEnCours)
 		{
 			copierZoneSelectionnee();
+		}
+		else if (outilDeLAction == Outil.FLECHE || outilDeLAction == Outil.RECTANGLE)
+		{
+			terminerForme();
 		}
 
 		actionEnCours = false;
@@ -286,6 +303,30 @@ public class Peinture
 	public Rectangle obtenirZoneSelectionnee()
 	{
 		return zoneSelectionnee == null ? null : new Rectangle(zoneSelectionnee);
+	}
+
+	public Shape obtenirApercuForme()
+	{
+		if (debutForme == null || finForme == null)
+		{
+			return null;
+		}
+
+		if (outilDeLAction == Outil.RECTANGLE)
+		{
+			int x = Math.min(debutForme.x, finForme.x);
+			int y = Math.min(debutForme.y, finForme.y);
+			return new Rectangle2D.Double(x, y,
+				Math.abs(debutForme.x - finForme.x),
+				Math.abs(debutForme.y - finForme.y));
+		}
+
+		if (outilDeLAction == Outil.FLECHE)
+		{
+			return creerFleche();
+		}
+
+		return null;
 	}
 
 	public void annulerSelection()
@@ -330,6 +371,97 @@ public class Peinture
 				y += pasY;
 			}
 		}
+	}
+
+	private void commencerForme(int x, int y)
+	{
+		debutForme = new Point(x, y);
+		finForme = new Point(x, y);
+	}
+
+	private void terminerForme()
+	{
+		if (outilDeLAction == Outil.RECTANGLE)
+		{
+			dessinerRectangle();
+		}
+		else
+		{
+			dessinerFleche();
+		}
+
+		debutForme = null;
+		finForme = null;
+	}
+
+	private void dessinerRectangle()
+	{
+		int xDebut = Math.min(debutForme.x, finForme.x);
+		int yDebut = Math.min(debutForme.y, finForme.y);
+		int xFin = Math.max(debutForme.x, finForme.x);
+		int yFin = Math.max(debutForme.y, finForme.y);
+
+		appliquerTrait(xDebut, yDebut, xFin, yDebut);
+		if (yFin > yDebut)
+		{
+			appliquerTrait(xDebut, yFin, xFin, yFin);
+		}
+		if (yFin - yDebut > 1)
+		{
+			appliquerTrait(xDebut, yDebut + 1, xDebut, yFin - 1);
+			if (xFin > xDebut)
+			{
+				appliquerTrait(xFin, yDebut + 1, xFin, yFin - 1);
+			}
+		}
+	}
+
+	private void dessinerFleche()
+	{
+		double deltaX = finForme.x - debutForme.x;
+		double deltaY = finForme.y - debutForme.y;
+		double longueur = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+		appliquerTrait(debutForme.x, debutForme.y, finForme.x, finForme.y);
+
+		if (longueur == 0)
+		{
+			return;
+		}
+
+		double longueurPointe = Math.min(longueur * 0.35,
+			Math.max(6.0, taillePinceau * 3.0));
+		double angle = Math.atan2(deltaY, deltaX);
+		double anglePointe = Math.PI / 6.0;
+		int xPointeGauche = (int) Math.round(
+			finForme.x - longueurPointe * Math.cos(angle - anglePointe));
+		int yPointeGauche = (int) Math.round(
+			finForme.y - longueurPointe * Math.sin(angle - anglePointe));
+		int xPointeDroite = (int) Math.round(
+			finForme.x - longueurPointe * Math.cos(angle + anglePointe));
+		int yPointeDroite = (int) Math.round(
+			finForme.y - longueurPointe * Math.sin(angle + anglePointe));
+		appliquerTrait(finForme.x, finForme.y, xPointeGauche, yPointeGauche);
+		appliquerTrait(finForme.x, finForme.y, xPointeDroite, yPointeDroite);
+	}
+
+	private Shape creerFleche()
+	{
+		double deltaX = finForme.x - debutForme.x;
+		double deltaY = finForme.y - debutForme.y;
+		double longueur = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+		double longueurPointe = Math.min(longueur * 0.35,
+			Math.max(6.0, taillePinceau * 3.0));
+		double angle = Math.atan2(deltaY, deltaX);
+		double anglePointe = Math.PI / 6.0;
+		Path2D.Double fleche = new Path2D.Double();
+		fleche.moveTo(debutForme.x, debutForme.y);
+		fleche.lineTo(finForme.x, finForme.y);
+		fleche.lineTo(finForme.x - longueurPointe * Math.cos(angle - anglePointe),
+			finForme.y - longueurPointe * Math.sin(angle - anglePointe));
+		fleche.moveTo(finForme.x, finForme.y);
+		fleche.lineTo(finForme.x - longueurPointe * Math.cos(angle + anglePointe),
+			finForme.y - longueurPointe * Math.sin(angle + anglePointe));
+		return fleche;
 	}
 
 	private void appliquerPinceau(int centreX, int centreY, boolean gomme)

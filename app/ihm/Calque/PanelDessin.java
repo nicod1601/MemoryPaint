@@ -6,6 +6,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -132,6 +133,8 @@ public class PanelDessin extends JPanel
 		contexteGraphique.drawImage(image, 0, 0, null);
 		this.dessinerSelection(
 			contexteGraphique, this.controleur.obtenirZoneSelectionnee());
+		this.dessinerApercuForme(
+			contexteGraphique, this.controleur.obtenirApercuForme());
 	}
 
 	private void dessinerFondTransparent(Graphics2D contexteGraphique)
@@ -168,6 +171,21 @@ public class PanelDessin extends JPanel
 		contexteGraphique.drawRect(
 			selection.x, selection.y,
 			Math.max(0, selection.width - 1), Math.max(0, selection.height - 1));
+	}
+
+	private void dessinerApercuForme(
+		Graphics2D contexteGraphique, Shape forme)
+	{
+		if (forme == null)
+		{
+			return;
+		}
+
+		contexteGraphique.setColor(Theme.ACCENT);
+		contexteGraphique.setStroke(new BasicStroke(
+			1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
+			10.0f, new float[] {5.0f, 4.0f}, 0.0f));
+		contexteGraphique.draw(forme);
 	}
 
 	private Point convertirCoordonnees(MouseEvent evenement)

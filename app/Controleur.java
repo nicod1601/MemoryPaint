@@ -5,6 +5,7 @@ import app.metier.ImageTraiter;
 import app.metier.partie_2.Outil;
 import app.metier.partie_2.Peinture;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -68,6 +69,7 @@ public class Controleur
 	public void continuerActionPeinture(int x, int y) { peinture.continuerAction(x, y); }
 	public void terminerActionPeinture(int x, int y) { peinture.terminerAction(x, y); }
 	public Rectangle obtenirZoneSelectionnee() { return peinture.obtenirZoneSelectionnee(); }
+	public Shape obtenirApercuForme() { return peinture.obtenirApercuForme(); }
 
 	public BufferedImage obtenirImageComplete()
 	{

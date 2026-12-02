@@ -7,10 +7,25 @@ public class Calque
 {
 	private final BufferedImage image;
 	private boolean visible = true;
+	private int opacite = 100;
 
 	public boolean estVisible()
 	{
 		return visible;
+	}
+
+	public int obtenirOpacite()
+	{
+		return opacite;
+	}
+
+	public void definirOpacite(int opacite)
+	{
+		if (opacite < 0 || opacite > 100)
+		{
+			throw new IllegalArgumentException("L'opacité doit être comprise entre 0 et 100.");
+		}
+		this.opacite = opacite;
 	}
 
 	public void definirVisible(boolean visible)

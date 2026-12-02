@@ -5,7 +5,9 @@ public enum Outil
 	CRAYON("Dessiner"),
 	GOMME("Effacer"),
 	POT_DE_PEINTURE("Pot de peinture"),
-	SELECTION("Sélection");
+	SELECTION("Sélection"),
+	FLECHE("Flèche"),
+	RECTANGLE("Rectangle");
 
 	private final String nom;
 

@@ -93,7 +93,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 		this.listeOutils = new JComboBox<>(new String[]
 		{
-			"Crayon", "Gomme", "Pot de peinture", "Sélection"
+			"Crayon", "Gomme", "Pot de peinture", "Sélection", "Flèche", "Rectangle"
 		});
 
 		this.btnImporter = new JButton("Importer");
@@ -238,7 +238,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		}
 	}
 
-	/** L'ordre de la liste est celui de l'enum Outil (Crayon, Gomme, Pot, Sélection). */
+	/** L'ordre de la liste correspond à celui de l'enum Outil. */
 	private void changerOutil()
 	{
 		this.ctrl.definirOutilPeinture(Outil.values()[this.listeOutils.getSelectedIndex()]);
