@@ -49,6 +49,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 	private JButton btnSupprimerCalque;
 
 	private JButton btnImporter;
+	private JButton btnEnregistrerCalque;
 
 	public PanelOutils(Controleur controleur)
 	{
@@ -89,7 +90,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		panneauReglages.add(panelTaille,        BorderLayout.EAST);
 
 		//Options Outils
-		JPanel panelOptions = new JPanel();
+		JPanel panelOptions = new JPanel(new GridLayout(2, 1, 0, 4));
 		panelOptions.setBackground(Theme.PANEL);
 
 		this.listeOutils = new JComboBox<>(new String[]
@@ -97,10 +98,16 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			"Crayon", "Gomme", "Pot de peinture", "Sélection", "Flèche", "Rectangle"
 		});
 
-		this.btnImporter = new JButton("Importer");
+		this.btnImporter          = new JButton("Importer");
+		this.btnEnregistrerCalque = new JButton("Enregistrer");
+
+		JPanel panelActions = new JPanel(new GridLayout(1, 2, 8, 0));
+		panelActions.setBackground(Theme.PANEL);
+		panelActions.add(this.btnImporter);
+		panelActions.add(this.btnEnregistrerCalque);
 
 		panelOptions.add(this.listeOutils);
-		panelOptions.add(this.btnImporter);
+		panelOptions.add(panelActions);
 
 		panelFonction.add(panneauReglages);
 		panelFonction.add(panelOptions);
@@ -152,20 +159,22 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		/* activation des composants */
 		/*---------------------------*/
 
-		this.btnChoixColor     .addActionListener(this);
-		this.btnImporter       .addActionListener(this);
-		this.listeOutils       .addActionListener(this);
-		this.btnAjouterCalque  .addActionListener(this);
-		this.btnSupprimerCalque.addActionListener(this);
-		this.taillePinceau     .addChangeListener(this);
+		this.btnChoixColor       .addActionListener(this);
+		this.btnImporter         .addActionListener(this);
+		this.btnEnregistrerCalque.addActionListener(this);
+		this.listeOutils         .addActionListener(this);
+		this.btnAjouterCalque    .addActionListener(this);
+		this.btnSupprimerCalque  .addActionListener(this);
+		this.taillePinceau       .addChangeListener(this);
 
 	}
 
 	public void actionPerformed(ActionEvent event)
 	{
-		if (event.getSource() == this.btnChoixColor) { this.choisirCouleur();        }
-		if (event.getSource() == this.btnImporter)   { this.importerImage();         }
-		if (event.getSource() == this.listeOutils)   { this.changerOutil();          }
+		if (event.getSource() == this.btnChoixColor)        { this.choisirCouleur();    }
+		if (event.getSource() == this.btnImporter)          { this.importerImage();     }
+		if (event.getSource() == this.btnEnregistrerCalque) { this.enregistrerCalque(); }
+		if (event.getSource() == this.listeOutils)          { this.changerOutil();      }
 
 		if (event.getSource() == this.btnAjouterCalque)
 		{
@@ -321,6 +330,55 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 	private void changerOutil()
 	{
 		this.ctrl.definirOutilPeinture(Outil.values()[this.listeOutils.getSelectedIndex()]);
+	}
+
+	/** Enregistre le calque actif dans un fichier image. */
+	private void enregistrerCalque()
+	{
+		File dossierImages = new File("images");
+		JFileChooser choixFichier = new JFileChooser(dossierImages.isDirectory() ? dossierImages : null);
+		choixFichier.setDialogTitle("Enregistrer le calque");
+		choixFichier.setAcceptAllFileFilterUsed(false);
+		choixFichier.setFileFilter(new FileNameExtensionFilter("Images PNG", "png"));
+		choixFichier.setSelectedFile(new File("calque_" + this.ctrl.obtenirNomCalque(this.ctrl.obtenirIndexCalqueActif()) + ".png"));
+
+		if (choixFichier.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) { return; }
+
+		try
+		{
+			File fichier = choixFichier.getSelectedFile();
+			String chemin = fichier.getAbsolutePath();
+			
+			if (!chemin.toLowerCase().endsWith(".png"))
+			{
+				chemin += ".png";
+			}
+
+			if (this.ctrl.enregistrerCalquePeinture(this.ctrl.obtenirIndexCalqueActif(), chemin))
+			{
+				JOptionPane.showMessageDialog(
+					this,
+					"Le calque a été enregistré avec succès.",
+					"Enregistrement réussi",
+					JOptionPane.INFORMATION_MESSAGE);
+			}
+			else
+			{
+				JOptionPane.showMessageDialog(
+					this,
+					"Erreur lors de l'enregistrement du calque.",
+					"Enregistrement échoué",
+					JOptionPane.ERROR_MESSAGE);
+			}
+		}
+		catch (IOException exception)
+		{
+			JOptionPane.showMessageDialog(
+				this,
+				"Impossible d'enregistrer le calque : " + exception.getMessage(),
+				"Erreur d'enregistrement",
+				JOptionPane.ERROR_MESSAGE);
+		}
 	}
 
 	/** Une ligne : [case Vue] (o) nom  [▲][▼] */

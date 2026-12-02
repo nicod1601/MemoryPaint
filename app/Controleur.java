@@ -88,4 +88,17 @@ public class Controleur
 		return true;
 	}
 
+	public boolean enregistrerCalquePeinture(int indexCalque, String cheminFichier) throws IOException
+	{
+		if (indexCalque < 0 || indexCalque >= peinture.nbCalques())
+		{
+			return false;
+		}
+
+		BufferedImage imageCalque = peinture.obtenirCalques().get(indexCalque).obtenirImage();
+		File fichier = new File(cheminFichier);
+
+		return ImageIO.write(imageCalque, "png", fichier);
+	}
+
 }
