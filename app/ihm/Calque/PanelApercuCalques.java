@@ -65,7 +65,7 @@ public class PanelApercuCalques extends JPanel
         for (int i = 0; i < controleur.obtenirNombreCalques(); i++)
         {
             g.setColor(Color.BLACK);
-            String titre = "Calque " + (i + 1) + (i == actif ? " (actif)" : "");
+            String titre = controleur.obtenirNomCalque(i) + (i == actif ? " (actif)" : "");
             if (!controleur.estCalqueVisible(i))
             {
                 titre += " - masqué";
