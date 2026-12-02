@@ -253,6 +253,36 @@ public class Peinture
 		outilDeLAction = null;
 	}
 
+	// Une image importée devient le contenu à coller : un clic avec l'outil
+	// SELECTION la dépose sur le calque actif (coin haut-gauche = point cliqué).
+	public void importerImage(BufferedImage image)
+	{
+		if (image == null)
+		{
+			throw new IllegalArgumentException("L'image ne peut pas être nulle.");
+		}
+		if (actionEnCours)
+		{
+			throw new IllegalStateException("Impossible d'importer une image pendant une action.");
+		}
+
+		int largeurImage = image.getWidth();
+		int hauteurImage = image.getHeight();
+		int[][] pixels = new int[hauteurImage][largeurImage];
+		for (int y = 0; y < hauteurImage; y++)
+		{
+			for (int x = 0; x < largeurImage; x++)
+			{
+				pixels[y][x] = image.getRGB(x, y);
+			}
+		}
+
+		pressePapiers = pixels;
+		zoneSelectionnee = null;
+		debutSelection = null;
+		outilActif = Outil.SELECTION;
+	}
+
 	public Rectangle obtenirZoneSelectionnee()
 	{
 		return zoneSelectionnee == null ? null : new Rectangle(zoneSelectionnee);

@@ -13,3 +13,5 @@ ihm\Decoupe\PanelMenu.java
 ihm\Decoupe\PanelListDecoupe.java
 ihm\Decoupe\PanelImage.java
 ihm\Decoupe\FrameDecoupe.java
+ihm\Calque\PanelApercuCalques.java
+ihm\style\Theme.java

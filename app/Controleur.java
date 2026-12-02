@@ -7,6 +7,9 @@ import app.metier.partie_2.Peinture;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+
 
 public class Controleur 
 {
@@ -69,6 +72,17 @@ public class Controleur
 	public BufferedImage obtenirImageComplete()
 	{
 		return peinture.obtenirImageComplete();
+	}
+
+	public boolean importerImagePeinture(File fichier) throws IOException
+	{
+		BufferedImage image = ImageIO.read(fichier);
+		if (image == null)
+		{
+			return false;
+		}
+		peinture.importerImage(image);
+		return true;
 	}
 
 }
