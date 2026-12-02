@@ -20,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
 import javax.swing.JSpinner; // librairie pour le composant JSpinner
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;                    
@@ -122,10 +123,15 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 		this.actualiserListeCalques();
 
-		JPanel panelHaut = new JPanel(new BorderLayout(0, 4));
-		panelHaut.setOpaque(false);
-		panelHaut.add(entete,                BorderLayout.NORTH);
-		panelHaut.add(this.panelListeCalques, BorderLayout.CENTER);
+		JPanel conteneurListe = new JPanel(new BorderLayout());
+		conteneurListe.setOpaque(false);
+		conteneurListe.add(this.panelListeCalques, BorderLayout.NORTH);
+
+		JScrollPane defilementCalques = new JScrollPane(conteneurListe);
+		defilementCalques.setBorder(BorderFactory.createEmptyBorder());
+		defilementCalques.setOpaque(false);
+		defilementCalques.getViewport().setOpaque(false);
+		defilementCalques.getVerticalScrollBar().setUnitIncrement(16);
 
 		JPanel panelAjSup = new JPanel(new GridLayout(1, 2, 8, 0));
 		this.btnAjouterCalque = new JButton("Ajouter");
@@ -133,11 +139,13 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		panelAjSup.add(this.btnAjouterCalque);
 		panelAjSup.add(this.btnSupprimerCalque);
 
-		panelCalqueActif.add(panelHaut,  BorderLayout.NORTH);
-		panelCalqueActif.add(panelAjSup, BorderLayout.SOUTH);
+		panelCalqueActif.add(entete,           BorderLayout.NORTH);
+		panelCalqueActif.add(defilementCalques, BorderLayout.CENTER);
+		panelCalqueActif.add(panelAjSup,       BorderLayout.SOUTH);
 
 		this.add(panelFonction,    BorderLayout.NORTH);
 		this.add(panelCalqueActif, BorderLayout.CENTER);
+
 
 
 		/*---------------------------*/
