@@ -20,10 +20,10 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.JSpinner;
+import javax.swing.JSpinner; // librairie pour le composant JSpinner
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;                    
-import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.filechooser.FileNameExtensionFilter; // librairie pour traiter les fichiers dans le JFileChooser
 import app.Controleur;
 import app.metier.partie_2.Outil;
 import ihm.style.Theme;
@@ -65,8 +65,8 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		JPanel panelFonction = new JPanel(new GridLayout(2, 1, 0, 8));
 
 		//Panneau Outils 
-		JPanel panneauReglages = new JPanel(new BorderLayout(8, 0));
-		panneauReglages.setBackground(Theme.PANEL);
+		JPanel panneauReglages = new JPanel(new BorderLayout(8, 0)); // reglages en pixel du borderlayout sur l'espacement horizontal : 8px et vertical : 0px
+		panneauReglages.setBackground(Theme.PANEL); 
 
 		this.btnChoixColor = new JButton("Choisir la couleur");
 		this.btnChoixColor.setOpaque(true);
@@ -75,7 +75,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		JLabel labelTaillePinceau = new JLabel("Taille :");
 		labelTaillePinceau.setForeground(Theme.TEXT);
 
-		this.taillePinceau = new JSpinner( new SpinnerNumberModel(this.ctrl.obtenirTaillePinceau(), 1, 100, 1));
+		this.taillePinceau = new JSpinner( new SpinnerNumberModel(this.ctrl.obtenirTaillePinceau(), 1, 100, 1)); // Permet de mettre le menu déroulant avec les items 
 		this.taillePinceau.setBackground(Theme.PANEL_ALT);
 		this.taillePinceau.setForeground(Theme.TEXT);
 
@@ -109,7 +109,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		JPanel panelCalqueActif = new JPanel(new BorderLayout(8, 8));
 		panelCalqueActif.setBorder(BorderFactory.createTitledBorder("Calque actif"));
 
-		JLabel lblVue = new JLabel("Vue", SwingConstants.CENTER);
+		JLabel lblVue = new JLabel("Vue", SwingConstants.CENTER);  // 
 		lblVue.setPreferredSize(LigneCalque.COL_VUE);
 
 		JPanel entete = new JPanel(new BorderLayout(8, 0));
@@ -305,7 +305,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			this.chkVisible = new JCheckBox();
 			this.chkVisible.setSelected(true);
 			this.chkVisible.setOpaque(false);
-			this.chkVisible.setHorizontalAlignment(SwingConstants.CENTER);
+			this.chkVisible.setHorizontalAlignment(SwingConstants.CENTER); // permet l'alignement du bouton dans la colonne avec une constante 
 			this.chkVisible.setPreferredSize(COL_VUE);
 
 			this.radActif = new JRadioButton(nom);
