@@ -120,10 +120,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		this.panelListeCalques = new JPanel(new GridLayout(0, 1, 0, 4));
 		this.panelListeCalques.setOpaque(false);
 
-		for (int i = 1; i <= 3; i++) { this.ajouterLigneCalque("Calque " + i); }
-
-		((LigneCalque) this.panelListeCalques.getComponent(0)).radActif.setSelected(true);
-		this.majFleches();
+		this.actualiserListeCalques();
 
 		JPanel panelHaut = new JPanel(new BorderLayout(0, 4));
 		panelHaut.setOpaque(false);
@@ -147,10 +144,12 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		/* activation des composants */
 		/*---------------------------*/
 
-		this.btnChoixColor.addActionListener(this);
-		this.btnImporter  .addActionListener(this);
-		this.listeOutils  .addActionListener(this);
-		this.taillePinceau.addChangeListener(this);
+		this.btnChoixColor     .addActionListener(this);
+		this.btnImporter       .addActionListener(this);
+		this.listeOutils       .addActionListener(this);
+		this.btnAjouterCalque  .addActionListener(this);
+		this.btnSupprimerCalque.addActionListener(this);
+		this.taillePinceau     .addChangeListener(this);
 
 	}
 
@@ -159,6 +158,76 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		if (event.getSource() == this.btnChoixColor) { this.choisirCouleur();        }
 		if (event.getSource() == this.btnImporter)   { this.importerImage();         }
 		if (event.getSource() == this.listeOutils)   { this.changerOutil();          }
+
+		if (event.getSource() == this.btnAjouterCalque)
+		{
+			this.ctrl.ajouterCalquePeinture();
+			this.actualiserListeCalques();
+		}
+
+		if (event.getSource() == this.btnSupprimerCalque && this.ctrl.obtenirNombreCalques() > 1)
+		{
+			this.ctrl.supprimerCalquePeinture(this.ctrl.obtenirIndexCalqueActif());
+			this.actualiserListeCalques();
+		}
+
+		for (int i = 0; i < this.panelListeCalques.getComponentCount(); i++)
+		{
+			LigneCalque ligne = (LigneCalque) this.panelListeCalques.getComponent(i);
+
+			if (event.getSource() == ligne.radActif)
+			{
+				this.ctrl.definirCalquePeinture(i);
+			}
+			else if (event.getSource() == ligne.chkVisible)
+			{
+				this.ctrl.definirCalqueVisible(i, ligne.chkVisible.isSelected());
+			}
+			else if (event.getSource() == ligne.btnHaut)
+			{
+				this.ctrl.changerOrdreCalquePeinture(i, i - 1);
+				this.actualiserListeCalques();
+				break;
+			}
+			else if (event.getSource() == ligne.btnBas)
+			{
+				this.ctrl.changerOrdreCalquePeinture(i, i + 1);
+				this.actualiserListeCalques();
+				break;
+			}
+		}
+
+		if (this.getTopLevelAncestor() != null) { this.getTopLevelAncestor().repaint(); }
+	}
+
+	/** Reconstruit la liste à partir des calques du métier. */
+	private void actualiserListeCalques()
+	{
+		this.panelListeCalques.removeAll();
+		this.groupeCalques = new ButtonGroup();
+
+		int nb = this.ctrl.obtenirNombreCalques();
+
+		for (int i = 0; i < nb; i++)
+		{
+			LigneCalque ligne = new LigneCalque(this.ctrl.obtenirNomCalque(i));
+
+			ligne.chkVisible.setSelected(this.ctrl.estCalqueVisible(i));
+			ligne.radActif  .setSelected(i == this.ctrl.obtenirIndexCalqueActif());
+			ligne.btnHaut   .setEnabled(i > 0);
+			ligne.btnBas    .setEnabled(i < nb - 1);
+
+			ligne.chkVisible.addActionListener(this);
+			ligne.radActif  .addActionListener(this);
+			ligne.btnHaut   .addActionListener(this);
+			ligne.btnBas    .addActionListener(this);
+
+			this.groupeCalques.add(ligne.radActif);
+			this.panelListeCalques.add(ligne);
+		}
+
+		this.panelListeCalques.revalidate();
+		this.panelListeCalques.repaint();
 	}
 
 	/** Le JSpinner envoie un ChangeEvent (et non un ActionEvent). */
@@ -178,16 +247,16 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		Color actuelle = new Color(this.ctrl.obtenirCouleurPeinture(), true);
 		Color choisie  = JColorChooser.showDialog(this, "Choisir la couleur", actuelle);
 
-		if (choisie == null) { return; }                       // fenêtre fermée : on ne change rien
+		if (choisie == null) { return; }
 
-		this.ctrl.definirCouleurPeinture(choisie.getRGB());    // int ARGB
+		this.ctrl.definirCouleurPeinture(choisie.getRGB());
 		this.afficherCouleur(choisie);
 	}
 
 	/** Colore le bouton avec la couleur choisie (texte noir ou blanc selon la luminosité). */
 	private void afficherCouleur(Color couleur)
 	{
-		Color fond = new Color(couleur.getRGB());              // sans alpha : un bouton opaque ne gère pas la transparence
+		Color fond = new Color(couleur.getRGB());
 		double luminosite = 0.299 * fond.getRed() + 0.587 * fond.getGreen() + 0.114 * fond.getBlue();
 
 		this.btnChoixColor.setBackground(fond);
@@ -242,48 +311,6 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 	private void changerOutil()
 	{
 		this.ctrl.definirOutilPeinture(Outil.values()[this.listeOutils.getSelectedIndex()]);
-	}
-
-	// MODIF : méthodes pour gérer les lignes de calques
-
-	/** Crée une ligne de calque, la met dans le groupe de ronds et branche ses flèches. */
-	private void ajouterLigneCalque(String nom)
-	{
-		LigneCalque ligne = new LigneCalque(nom);
-
-		this.groupeCalques.add(ligne.radActif);
-		this.panelListeCalques.add(ligne);
-
-		ligne.btnHaut.addActionListener(e -> this.deplacerLigne(ligne, -1));
-		ligne.btnBas .addActionListener(e -> this.deplacerLigne(ligne, +1));
-	}
-
-	/** Déplace une ligne d'un cran vers le haut (-1) ou le bas (+1). */
-	private void deplacerLigne(LigneCalque ligne, int delta)
-	{
-		int index = this.panelListeCalques.getComponentZOrder(ligne);
-		int cible = index + delta;
-
-		if (cible < 0 || cible >= this.panelListeCalques.getComponentCount()) { return; }
-
-		this.panelListeCalques.setComponentZOrder(ligne, cible);
-		this.majFleches();
-		this.panelListeCalques.revalidate();
-		this.panelListeCalques.repaint();
-		// TODO : réordonner aussi les calques côté métier (this.ctrl)
-	}
-
-	/** Grise ▲ sur la première ligne et ▼ sur la dernière. */
-	private void majFleches()
-	{
-		int nb = this.panelListeCalques.getComponentCount();
-
-		for (int i = 0; i < nb; i++)
-		{
-			LigneCalque ligne = (LigneCalque) this.panelListeCalques.getComponent(i);
-			ligne.btnHaut.setEnabled(i > 0);
-			ligne.btnBas .setEnabled(i < nb - 1);
-		}
 	}
 
 	/** Une ligne : [case Vue] (o) nom  [▲][▼] */

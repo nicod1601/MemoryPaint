@@ -6,8 +6,25 @@ import java.awt.image.BufferedImage;
 public class Calque
 {
 	private final BufferedImage image;
+	private final String nom;
 	private boolean visible = true;
 	private int opacite = 100;
+
+	public Calque(String nom, int largeur, int hauteur)
+	{
+		if (largeur <= 0 || hauteur <= 0)
+		{
+			throw new IllegalArgumentException("La largeur et la hauteur doivent être positives.");
+		}
+
+		this.nom = nom;
+		image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
+	}
+
+	public String obtenirNom()
+	{
+		return nom;
+	}
 
 	public boolean estVisible()
 	{
@@ -31,16 +48,6 @@ public class Calque
 	public void definirVisible(boolean visible)
 	{
 		this.visible = visible;
-	}
-
-	public Calque(int largeur, int hauteur)
-	{
-		if (largeur <= 0 || hauteur <= 0)
-		{
-			throw new IllegalArgumentException("La largeur et la hauteur doivent être positives.");
-		}
-
-		image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
 	}
 
 	public int obtenirLargeur()
