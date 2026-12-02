@@ -271,8 +271,7 @@ public class Peinture
 		outilDeLAction = null;
 	}
 
-	// Une image importée devient le contenu à coller : un clic avec l'outil
-	// SELECTION la dépose sur le calque actif (coin haut-gauche = point cliqué).
+	// L'image importée remplace le contenu du calque actif après mise à l'échelle.
 	public void importerImage(BufferedImage image)
 	{
 		if (image == null)
@@ -284,21 +283,29 @@ public class Peinture
 			throw new IllegalStateException("Impossible d'importer une image pendant une action.");
 		}
 
-		int largeurImage = image.getWidth();
-		int hauteurImage = image.getHeight();
-		int[][] pixels = new int[hauteurImage][largeurImage];
-		for (int y = 0; y < hauteurImage; y++)
+		BufferedImage imageAjustee = new BufferedImage(
+			largeur, hauteur, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D contexte = imageAjustee.createGraphics();
+		try
 		{
-			for (int x = 0; x < largeurImage; x++)
+			contexte.drawImage(image, 0, 0, largeur, hauteur, null);
+		}
+		finally
+		{
+			contexte.dispose();
+		}
+
+		for (int y = 0; y < hauteur; y++)
+		{
+			for (int x = 0; x < largeur; x++)
 			{
-				pixels[y][x] = image.getRGB(x, y);
+				calqueActif.modifierPixel(x, y, imageAjustee.getRGB(x, y));
 			}
 		}
 
-		pressePapiers = pixels;
+		pressePapiers = null;
 		zoneSelectionnee = null;
 		debutSelection = null;
-		outilActif = Outil.SELECTION;
 	}
 
 	public Rectangle obtenirZoneSelectionnee()
@@ -597,13 +604,17 @@ public class Peinture
 
 	private void coller(int destinationX, int destinationY)
 	{
+		destinationX -= pressePapiers[0].length / 2;
+		destinationY -= pressePapiers.length / 2;
+
 		for (int y = 0; y < pressePapiers.length; y++)
 		{
 			for (int x = 0; x < pressePapiers[y].length; x++)
 			{
 				int xDestination = destinationX + x;
 				int yDestination = destinationY + y;
-				if (xDestination < largeur && yDestination < hauteur)
+				if (xDestination >= 0 && xDestination < largeur
+					&& yDestination >= 0 && yDestination < hauteur)
 				{
 					int couleurPixel = composerCouleurs(
 						pressePapiers[y][x],

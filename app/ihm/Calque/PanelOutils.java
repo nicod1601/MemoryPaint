@@ -288,12 +288,14 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 				return;
 			}
 
-			// L'image est prête à être posée : on passe sur l'outil Sélection
-			this.listeOutils.setSelectedIndex(Outil.SELECTION.ordinal());
+			if (this.getTopLevelAncestor() != null)
+			{
+				this.getTopLevelAncestor().repaint();
+			}
 
 			JOptionPane.showMessageDialog(
 				this,
-				"Cliquez sur le dessin pour poser l'image sur le calque actif.",
+				"L'image a été ajustée à la taille du calque actif.",
 				"Image importee",
 				JOptionPane.INFORMATION_MESSAGE);
 		}
