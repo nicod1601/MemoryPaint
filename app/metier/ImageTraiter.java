@@ -12,7 +12,8 @@ import javax.imageio.ImageIO;
 
 
 
-public class ImageTraiter 
+/** Découpe une zone d'une image source et enregistre le résultat en PNG. */
+public class ImageTraiter
 {
 
         private String imgSource;
@@ -24,13 +25,15 @@ public class ImageTraiter
 
         
 
-        public ImageTraiter(String imgSource) 
+        /** Prépare le traitement à partir du chemin de l'image source. */
+        public ImageTraiter(String imgSource)
         {
             this.imgSource = imgSource;
             this.imgDest = null;
             this.couleurFond = null; // null représente une couleur non définie
         }
 
+        /** Crée un traitement sans image source définie. */
         public ImageTraiter()
         {
             this.imgSource = null;
@@ -47,12 +50,13 @@ public class ImageTraiter
         
 
 
+        /**
+         * Extrait le rectangle entre les deux points, rend transparente la couleur
+         * du pixel supérieur gauche et écrit le résultat dans le dossier images.
+         */
         public File decoupage(int x1, int y1, int x2, int y2)
         {
-            // on supprime la couleur de fond de l'image
-
-            
-
+            // Normalise les coins pour accepter un glissement dans n'importe quel sens.
             int xMin = Math.min(x1, x2);
             int yMin = Math.min(y1, y2);
             int xMax = Math.max(x1, x2);
@@ -80,7 +84,7 @@ public class ImageTraiter
                     this.couleurFond = source.getRGB(0, 0);
                     System.out.println("Couleur de fond détectée : " + Integer.toHexString(this.couleurFond));
                 }
-                // Copie pixel par pixel
+                // Remplace la couleur de fond détectée par de la transparence.
                 for (int y = 0; y < hauteur; y++)
                 {
                     for (int x = 0; x < largeur; x++)
@@ -114,6 +118,7 @@ public class ImageTraiter
             return null;
         }
 
+        /** Choisit un nom libre afin de ne pas écraser une découpe existante. */
         private File prochainFichierDestination()
         {
             int numero = 1;

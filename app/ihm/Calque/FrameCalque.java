@@ -12,6 +12,7 @@ import app.Controleur;
 import app.ihm.FrameAccueil;
 import ihm.style.Theme;
 
+/** Fenêtre principale de peinture, organisée autour du dessin et des calques. */
 public class FrameCalque extends JFrame
 {
 	private static final long serialVersionUID = 1L;
@@ -26,6 +27,7 @@ public class FrameCalque extends JFrame
 	private PanelDessin        panelDessin;
 	private PanelOutils        panelOutils;
 
+	/** Construit les panneaux de dessin, d'aperçu et de réglages. */
 	public FrameCalque(Controleur ctrl, FrameAccueil frame)
 	{
 		this.frame = frame;
@@ -39,28 +41,19 @@ public class FrameCalque extends JFrame
 		this.setSize(1280, 760);
 		this.setLocationRelativeTo(frame);
 
-		/*---------------------------*/
-		/*  Création des composants  */
-		/*---------------------------*/
-
+		// Crée les trois zones qui composent l'éditeur de peinture.
 		this.panelApercu = new PanelApercuCalques(this.ctrl);
 		this.panelDessin = new PanelDessin(this.ctrl, this.panelApercu);
 		this.panelOutils = new PanelOutils(this.ctrl);
 
 		this.panelOutils.setPreferredSize(new Dimension(LARGEUR_OUTILS, 0));
 
-		/*---------------------------*/
-		/*  Position des composants  */
-		/*---------------------------*/
-
+		// Place les aperçus et les outils autour de la zone de dessin.
 		this.add(this.creerZoneApercu(), BorderLayout.WEST);
 		this.add(this.creerZoneDessin(), BorderLayout.CENTER);
 		this.add(this.panelOutils,       BorderLayout.EAST);
 
-		/*-----------------------------*/
-		/*  Activation des composants  */
-		/*-----------------------------*/
-
+		// Réaffiche l'accueil lorsque la fenêtre de peinture est fermée.
 		this.addWindowListener(new WindowAdapter()
 		{
 			@Override
@@ -71,7 +64,7 @@ public class FrameCalque extends JFrame
 		});
 	}
 
-	/** Colonne de vignettes, avec défilement s'il y a beaucoup de calques. */
+	/** Crée la colonne de vignettes défilante des calques. */
 	private JScrollPane creerZoneApercu()
 	{
 		JScrollPane defilement = new JScrollPane(this.panelApercu);
@@ -86,9 +79,8 @@ public class FrameCalque extends JFrame
 	}
 
 	/**
-	 * PanelDessin s'adapte à l'espace qu'il reçoit : on lui donne donc la plus grande
-	 * zone qui garde les proportions du dessin (sans dépasser sa taille d'origine),
-	 * centrée dans la fenêtre. Pas de déformation, pas d'ascenseur.
+	 * Centre le dessin dans l'espace disponible en préservant ses proportions
+	 * et sans l'agrandir au-delà de sa taille d'origine.
 	 */
 	private JPanel creerZoneDessin()
 	{

@@ -9,25 +9,29 @@ import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
+/**
+ * Modèle de peinture : conserve les calques, les réglages et l'état des outils
+ * pendant les gestes de dessin.
+ */
 public class Peinture
 {
-	// pour le calque
+	// Calques et calque sélectionné.
 	private ArrayList<Calque> calques;
 	private Calque calqueActif;
 	private int numeroCalque = 1;
 	
-	// pour l'outil
+	// Réglages de l'outil de peinture courant.
 	private Outil outilActif;
 
-	// pour le pinceau
+	// Réglages du pinceau utilisés par les opérations de dessin.
 	private int couleurActuelle;
 	private int taillePinceau;
 
-	// pour la taille des calques
+	// Dimensions communes au canevas et à ses calques.
 	private int largeur;
 	private int hauteur;
 
-	// Ajouts : état des actions de peinture appelées par le contrôleur
+	// État temporaire conservé entre le début, le déplacement et la fin d'un geste.
 	private Outil outilDeLAction;
 	private boolean actionEnCours;
 	private boolean collageEnCours;
@@ -40,6 +44,7 @@ public class Peinture
 	private int[][] pressePapiers;
 
 
+	/** Crée un canevas de taille fixe avec trois calques transparents. */
 	public Peinture(int largeur, int hauteur)
 	{
 		if (largeur <= 0 || hauteur <= 0)
@@ -63,12 +68,14 @@ public class Peinture
 	}
 
 
-	// methodes pour gérer les calques
+	// Gestion des calques.
+	/** Ajoute un nouveau calque transparent à la pile. */
 	public void ajouterCalque()
 	{
 		calques.add(new Calque("Calque " + numeroCalque++, this.largeur, this.hauteur));
 	}
 	
+	/** Supprime le calque indiqué, sans autoriser la suppression du dernier. */
 	public void supprimerCalque(int index)
 	{
 		if (index < 0 || index >= calques.size())
@@ -86,6 +93,7 @@ public class Peinture
 		}
 	}
 
+	/** Déplace un calque à une nouvelle position dans la pile. */
 	public void changerOrdreCalque(int indexSource, int indexDestination)
 	{
 		if (indexSource < 0 || indexSource >= calques.size() || indexDestination < 0 || indexDestination >= calques.size())
@@ -97,7 +105,7 @@ public class Peinture
 	}
 
 
-	// Getters
+	// Accesseurs du modèle.
 	public Outil obtenirOutilActif()
 	{
 		return outilActif;
@@ -123,6 +131,7 @@ public class Peinture
 		return taillePinceau;
 	}
 
+	/** Retourne une copie de la liste pour protéger la collection interne. */
 	public List<Calque> obtenirCalques()
 	{
 		return new ArrayList<>(calques);
@@ -133,6 +142,9 @@ public class Peinture
 		return calques.size();
 	}
 
+	/**
+	 * Compose les calques visibles en respectant leur ordre dans la pile.
+	 */
 	public BufferedImage obtenirImageComplete()
 	{
 		BufferedImage image = new BufferedImage(
@@ -150,7 +162,8 @@ public class Peinture
 		return image;
 	}
 
-	// setters
+	// Modification des réglages et du calque actif.
+	/** Sélectionne le calque actif après validation de son index. */
 	public void definirCalqueActif(int index)
 	{
 		if (index < 0 || index >= calques.size())
@@ -160,6 +173,7 @@ public class Peinture
 		calqueActif = calques.get(index);
 	}
 
+	/** Change l'outil utilisé pour les prochains gestes de peinture. */
 	public void definirOutilActif(Outil outil)
 	{
 		if (outil == null)
@@ -169,11 +183,13 @@ public class Peinture
 		outilActif = outil;
 	}
 
+	/** Définit la couleur du pinceau au format ARGB. */
 	public void definirCouleurActuelle(int couleurArgb)
 	{
 		couleurActuelle = couleurArgb;
 	}
 
+	/** Définit une taille de pinceau strictement positive. */
 	public void definirTaillePinceau(int taille)
 	{
 		if (taille <= 0)
@@ -183,8 +199,8 @@ public class Peinture
 		taillePinceau = taille;
 	}
 
-	// fait a L'IA
-	// Ajouts : actions métier des outils, à appeler depuis le contrôleur
+	// Cycle des gestes de peinture appelé par le contrôleur.
+	/** Démarre un geste et mémorise l'outil qui devra le terminer. */
 	public void commencerAction(int x, int y)
 	{
 		if (actionEnCours)
@@ -229,6 +245,7 @@ public class Peinture
 		}
 	}
 
+	/** Applique la progression du geste à partir des nouvelles coordonnées. */
 	public void continuerAction(int x, int y)
 	{
 		exigerActionEnCours();
@@ -253,6 +270,7 @@ public class Peinture
 		}
 	}
 
+	/** Termine le geste et finalise les opérations propres à l'outil actif. */
 	public void terminerAction(int x, int y)
 	{
 		exigerActionEnCours();
@@ -271,7 +289,10 @@ public class Peinture
 		outilDeLAction = null;
 	}
 
-	// L'image importée remplace le contenu du calque actif après mise à l'échelle.
+	/**
+	 * Ajuste l'image aux dimensions du canevas et remplace le contenu du calque
+	 * actif.
+	 */
 	public void importerImage(BufferedImage image)
 	{
 		if (image == null)
@@ -308,11 +329,13 @@ public class Peinture
 		debutSelection = null;
 	}
 
+	/** Retourne une copie de la sélection courante, ou null si elle est absente. */
 	public Rectangle obtenirZoneSelectionnee()
 	{
 		return zoneSelectionnee == null ? null : new Rectangle(zoneSelectionnee);
 	}
 
+	/** Construit la forme temporaire affichée pendant le tracé. */
 	public Shape obtenirApercuForme()
 	{
 		if (debutForme == null || finForme == null)
@@ -337,6 +360,7 @@ public class Peinture
 		return null;
 	}
 
+	/** Efface la sélection et son contenu copié si aucun geste n'est en cours. */
 	public void annulerSelection()
 	{
 		if (actionEnCours)
@@ -348,6 +372,10 @@ public class Peinture
 		pressePapiers = null;
 	}
 
+	/**
+	 * Parcourt les pixels d'un segment afin d'obtenir un trait continu entre
+	 * deux points.
+	 */
 	private void appliquerTrait(int xDebut, int yDebut, int xFin, int yFin)
 	{
 		boolean gomme = outilDeLAction == Outil.GOMME;
@@ -402,6 +430,7 @@ public class Peinture
 		finForme = null;
 	}
 
+	/** Trace les quatre côtés du rectangle défini par les points du geste. */
 	private void dessinerRectangle()
 	{
 		int xDebut = Math.min(debutForme.x, finForme.x);
@@ -424,6 +453,7 @@ public class Peinture
 		}
 	}
 
+	/** Trace le segment principal et les deux côtés de la pointe de flèche. */
 	private void dessinerFleche()
 	{
 		double deltaX = finForme.x - debutForme.x;
@@ -452,6 +482,7 @@ public class Peinture
 		appliquerTrait(finForme.x, finForme.y, xPointeDroite, yPointeDroite);
 	}
 
+	/** Crée la géométrie de prévisualisation de la flèche en cours. */
 	private Shape creerFleche()
 	{
 		double deltaX = finForme.x - debutForme.x;
@@ -472,6 +503,7 @@ public class Peinture
 		return fleche;
 	}
 
+	/** Applique le pinceau carré autour d'un pixel, ou l'efface si nécessaire. */
 	private void appliquerPinceau(int centreX, int centreY, boolean gomme)
 	{
 		int debutX = centreX - (taillePinceau - 1) / 2;
@@ -492,6 +524,7 @@ public class Peinture
 		}
 	}
 
+	/** Compose deux pixels ARGB en conservant correctement leur transparence. */
 	private int composerCouleurs(int couleurSource, int couleurDestination)
 	{
 		int alphaSource = couleurSource >>> 24;
@@ -533,6 +566,7 @@ public class Peinture
 		return (alphaFinal << 24) | (rouge << 16) | (vert << 8) | bleu;
 	}
 
+	/** Calcule une composante RGB après composition alpha. */
 	private int composerComposante(
 		int composanteSource,
 		int composanteDestination,
@@ -546,6 +580,7 @@ public class Peinture
 		return (int) Math.round(valeur);
 	}
 
+	/** Remplit la région contiguë de pixels ayant la couleur du point de départ. */
 	private void remplir(int x, int y)
 	{
 		int couleurCible = calqueActif.obtenirCouleurPixel(x, y);
@@ -574,6 +609,7 @@ public class Peinture
 		}
 	}
 
+	/** Ajoute à la file un voisin correspondant à la couleur cible. */
 	private void ajouterPixelAremplir(
 		ArrayDeque<Integer> pixelsEnAttente,
 		int x,
@@ -589,6 +625,7 @@ public class Peinture
 		}
 	}
 
+	/** Copie les pixels de la sélection dans le presse-papiers interne. */
 	private void copierZoneSelectionnee()
 	{
 		pressePapiers = new int[zoneSelectionnee.height][zoneSelectionnee.width];
@@ -602,6 +639,7 @@ public class Peinture
 		}
 	}
 
+	/** Colle le presse-papiers centré sur le point et tronqué aux limites. */
 	private void coller(int destinationX, int destinationY)
 	{
 		destinationX -= pressePapiers[0].length / 2;
@@ -628,6 +666,7 @@ public class Peinture
 		debutSelection = null;
 	}
 
+	/** Construit un rectangle normalisé incluant les deux points extrêmes. */
 	private Rectangle creerRectangle(Point debut, Point fin)
 	{
 		int x = Math.min(debut.x, fin.x);
@@ -637,6 +676,7 @@ public class Peinture
 			Math.abs(debut.y - fin.y) + 1);
 	}
 
+	/** Refuse toute coordonnée située en dehors du canevas. */
 	private void verifierCoordonnees(int x, int y)
 	{
 		if (x < 0 || x >= largeur || y < 0 || y >= hauteur)
@@ -645,6 +685,7 @@ public class Peinture
 		}
 	}
 
+	/** Vérifie qu'une action a bien été commencée avant de la poursuivre. */
 	private void exigerActionEnCours()
 	{
 		if (!actionEnCours)

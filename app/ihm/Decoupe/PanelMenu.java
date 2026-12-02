@@ -10,6 +10,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import ihm.style.Theme;
 
+/** Barre d'actions pour importer une image, découper et revenir à l'accueil. */
 public class PanelMenu extends JPanel implements ActionListener
 {
     private JButton btnContoure;
@@ -17,6 +18,7 @@ public class PanelMenu extends JPanel implements ActionListener
     private JButton btnRetour;
     private final FrameDecoupe frameDecoupe;
 
+    /** Crée les boutons de la barre et enregistre leurs écouteurs. */
     public PanelMenu(FrameDecoupe frameDecoupe)
     {
         this.frameDecoupe = frameDecoupe;
@@ -38,6 +40,7 @@ public class PanelMenu extends JPanel implements ActionListener
         this.btnRetour.addActionListener(this);
     }
 
+    /** Traite les demandes d'import, de sélection et de retour. */
     public void actionPerformed(ActionEvent event)
     {
         if (event.getSource() == this.btnImportIMG)
@@ -55,6 +58,7 @@ public class PanelMenu extends JPanel implements ActionListener
             {
                 BufferedImage image = ImageIO.read(choixFichier.getSelectedFile());
                 
+                // La source est transmise au moteur de découpe après sélection du fichier.
                 this.frameDecoupe.setImage(choixFichier.getSelectedFile());
                 
                 if (image == null)

@@ -20,6 +20,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.TitledBorder;
 import ihm.style.Theme;
 
+/** Liste les images importées et découpées sous forme de vignettes sélectionnables. */
 public class PanelListDecoupe extends JPanel
 {
     private static final double LARGEUR_MAX_MINIATURE = 140.0;
@@ -30,6 +31,7 @@ public class PanelListDecoupe extends JPanel
     private final List<BufferedImage> listImageDecoupe;
     private final PanelImage panelImage;
 
+    /** Initialise la liste et conserve le panneau qui affichera l'image choisie. */
     public PanelListDecoupe(PanelImage panelImage)
     {
         this.panelImage = panelImage;
@@ -45,6 +47,7 @@ public class PanelListDecoupe extends JPanel
             BorderFactory.createEmptyBorder(8, 8, 8, 8)));
     }
 
+    /** Ajoute une image à la liste et l'affiche immédiatement dans l'aperçu. */
     public void ajouterImage(BufferedImage image)
     {
         this.listImageDecoupe.add(image);
@@ -69,6 +72,7 @@ public class PanelListDecoupe extends JPanel
         this.repaint();
     }
 
+    /** Charge un fichier image puis le délègue à l'ajout par image mémoire. */
     public void ajouterImage(File file)
     {
         if (file == null)
@@ -101,6 +105,7 @@ public class PanelListDecoupe extends JPanel
         }
     }
 
+    /** Réduit l'image sans déformer ses proportions pour créer une vignette. */
     private Image creerMiniature(BufferedImage image)
     {
         double facteurEchelle = Math.min(

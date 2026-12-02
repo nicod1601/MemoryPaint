@@ -6,10 +6,12 @@ import ihm.style.Theme;
 
 import java.awt.*;
 
+/** Bandeau de titre affiché en haut de la fenêtre d'accueil. */
 public class PanelTitre extends JPanel
 {
     private JLabel titre;
 
+    /** Crée et centre le titre de l'application. */
     public PanelTitre()
     {
         this.setLayout(new FlowLayout(FlowLayout.CENTER));

@@ -8,6 +8,7 @@ import java.io.File;
 import ihm.style.Theme;
 
 
+/** Affiche l'image source et convertit le tracé de souris en zone de découpe. */
 public class PanelImage extends JPanel implements MouseListener, MouseMotionListener
 {
     private BufferedImage image;
@@ -26,6 +27,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     private final FrameDecoupe frame;
 
     
+    /** Initialise l'aperçu et les écouteurs utilisés pour tracer une sélection. */
     public PanelImage(FrameDecoupe frame)
     {
         this.frame = frame;
@@ -47,6 +49,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     }
     
     
+    /** Remplace l'image affichée et demande son rafraîchissement. */
     public void setImage(BufferedImage image)
     {
         this.image = image;
@@ -71,7 +74,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
         int x = (this.getWidth()  - width)  / 2;
         int y = (this.getHeight() - height) / 2;
 
-        // On mémorise où l'image est dessinée (sert à convertir les coordonnées)
+        // Ces dimensions servent à convertir les clics du panneau en pixels source.
         this.imgX = x; this.imgY = y; this.imgW = width; this.imgH = height;
 
         Graphics2D g2 = (Graphics2D) graphics.create();
@@ -79,7 +82,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
                             RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.drawImage(this.image, x, y, width, height, null);
 
-        // Cadre en pointillés
+        // Affiche la sélection en cours au-dessus de l'image.
         if (this.debut != null && this.fin != null)
         {
             g2.setColor(Theme.ACCENT);
@@ -96,6 +99,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
 
 
     public void mouseClicked(MouseEvent e) {}
+    /** Démarre une sélection uniquement lorsque le mode contour est actif. */
     public void mousePressed(MouseEvent e)
     {
         if(!modeContour  || this.image == null){return;}
@@ -106,6 +110,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
         repaint();
     }
 
+    /** Met à jour le coin courant pendant le déplacement de la souris. */
     public void mouseDragged(MouseEvent e)
     {
         if(debut == null){return;}
@@ -115,6 +120,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     }
     public void mouseMoved(MouseEvent e) {}
 
+    /** Convertit les extrémités en pixels source et lance la découpe. */
     public void mouseReleased(MouseEvent e)
     {
         if(debut == null){return;}
@@ -140,6 +146,7 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
 
 
 
+    /** Convertit un point du panneau vers les coordonnées bornées de l'image. */
     private Point versImage(Point p)
     {
         int ix = (int) ((p.x - this.imgX) * (double) this.image.getWidth()  / this.imgW);
@@ -151,11 +158,13 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
     }
 
 
+    /** Retourne l'image actuellement affichée. */
     public BufferedImage getImage()
     {
         return this.image;
     }
 
+    /** Active le curseur de sélection ou restaure le curseur normal. */
     public void setModeContour(boolean actif)
     {
 

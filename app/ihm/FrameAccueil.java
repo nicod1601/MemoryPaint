@@ -8,6 +8,7 @@ import ihm.style.Theme;
 import java.awt.*;
 import javax.swing.*;
 
+/** Fenêtre d'accueil permettant d'ouvrir les espaces de découpe et de peinture. */
 public class FrameAccueil extends JFrame
 {
     private PanelTitre  panelTitre;
@@ -19,6 +20,7 @@ public class FrameAccueil extends JFrame
     private Controleur ctrl;
 
 
+    /** Construit l'accueil et prépare les fenêtres secondaires de l'application. */
     public FrameAccueil(Controleur ctrl)
     {
         this.ctrl = ctrl;
@@ -65,6 +67,7 @@ public class FrameAccueil extends JFrame
         this.setVisible(true);
     }
 
+    /** Affiche l'éditeur de calques en masquant l'accueil, ou inversement. */
     public void ActiveFrameCalque()
     {
         if(this.frameCalque.isVisible())
@@ -79,6 +82,7 @@ public class FrameAccueil extends JFrame
         }
     }
 
+    /** Affiche l'outil de découpe en masquant l'accueil, ou inversement. */
     public void ActiveFrameDecoupe()
     {
         if(this.frameDec.isVisible())

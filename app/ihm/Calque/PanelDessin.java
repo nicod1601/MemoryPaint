@@ -16,6 +16,7 @@ import javax.swing.SwingUtilities;
 import app.Controleur;
 import ihm.style.Theme;
 
+/** Zone interactive qui affiche le canevas et relaie les gestes de peinture. */
 public class PanelDessin extends JPanel
 {
 	private static final long serialVersionUID = 1L;
@@ -25,6 +26,7 @@ public class PanelDessin extends JPanel
 	private final PanelApercuCalques panelApercu;
 	private boolean actionSourisEnCours;
 
+	/** Initialise le dessin et relie les événements souris au contrôleur. */
 	public PanelDessin(Controleur controleur, PanelApercuCalques panelApercu)
 	{
 		this.controleur = controleur;
@@ -33,6 +35,7 @@ public class PanelDessin extends JPanel
 		this.ajouterEcouteursSouris();
 	}
 
+	/** Définit le fond et la taille de référence du canevas. */
 	private void configurerApparence()
 	{
 		this.setBackground(Theme.EDITOR_BG);
@@ -42,6 +45,7 @@ public class PanelDessin extends JPanel
 			this.controleur.obtenirHauteurPeinture()));
 	}
 
+	/** Relie les événements de souris au cycle d'une action de dessin. */
 	private void ajouterEcouteursSouris()
 	{
 		MouseAdapter ecouteurSouris = new MouseAdapter()
@@ -69,6 +73,7 @@ public class PanelDessin extends JPanel
 		this.addMouseMotionListener(ecouteurSouris);
 	}
 
+	/** Démarre une action uniquement avec le bouton gauche de la souris. */
 	private void commencerAction(MouseEvent evenement)
 	{
 		if (!SwingUtilities.isLeftMouseButton(evenement))
@@ -83,6 +88,7 @@ public class PanelDessin extends JPanel
 		this.panelApercu.actualiser();
 	}
 
+	/** Transmet au modèle les nouvelles coordonnées pendant le glissement. */
 	private void continuerAction(MouseEvent evenement)
 	{
 		if (!this.actionSourisEnCours)
@@ -96,6 +102,7 @@ public class PanelDessin extends JPanel
 		this.panelApercu.actualiser();
 	}
 
+	/** Termine l'action en cours et rafraîchit le canevas et les vignettes. */
 	private void terminerAction(MouseEvent evenement)
 	{
 		if (!this.actionSourisEnCours || !SwingUtilities.isLeftMouseButton(evenement))
@@ -111,6 +118,7 @@ public class PanelDessin extends JPanel
 	}
 
 	@Override
+	/** Redessine le damier, l'image fusionnée, la sélection et la forme prévisualisée. */
 	protected void paintComponent(Graphics graphismes)
 	{
 		super.paintComponent(graphismes);
@@ -126,6 +134,7 @@ public class PanelDessin extends JPanel
 		}
 	}
 
+	/** Met à l'échelle l'image du modèle et superpose les aides de dessin. */
 	private void dessinerImageEtSelection(Graphics2D contexteGraphique)
 	{
 		double echelleX = (double) this.getWidth()
@@ -142,6 +151,7 @@ public class PanelDessin extends JPanel
 			contexteGraphique, this.controleur.obtenirApercuForme());
 	}
 
+	/** Dessine le damier qui rend visibles les zones transparentes. */
 	private void dessinerFondTransparent(Graphics2D contexteGraphique)
 	{
 		for (int y = 0; y < this.getHeight(); y += TAILLE_CASE_DAMIER)
@@ -159,6 +169,7 @@ public class PanelDessin extends JPanel
 		}
 	}
 
+	/** Affiche la zone sélectionnée avec un remplissage et un contour pointillé. */
 	private void dessinerSelection(Graphics2D contexteGraphique, Rectangle selection)
 	{
 		if (selection == null)
@@ -178,6 +189,7 @@ public class PanelDessin extends JPanel
 			Math.max(0, selection.width - 1), Math.max(0, selection.height - 1));
 	}
 
+	/** Dessine la prévisualisation pointillée d'une flèche ou d'un rectangle. */
 	private void dessinerApercuForme(
 		Graphics2D contexteGraphique, Shape forme)
 	{
@@ -193,6 +205,7 @@ public class PanelDessin extends JPanel
 		contexteGraphique.draw(forme);
 	}
 
+	/** Convertit un point d'écran en coordonnées bornées du canevas métier. */
 	private Point convertirCoordonnees(MouseEvent evenement)
 	{
 		int largeur = this.controleur.obtenirLargeurPeinture();

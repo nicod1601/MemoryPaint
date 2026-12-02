@@ -12,6 +12,7 @@ import app.Controleur;
 import app.ihm.FrameAccueil;
 import ihm.style.Theme;
 
+/** Fenêtre de découpe : aperçu de l'image, commandes et liste des résultats. */
 public class FrameDecoupe extends JFrame
 {
     private PanelImage panelImage;
@@ -23,6 +24,7 @@ public class FrameDecoupe extends JFrame
     private Controleur ctrl;
     private FrameAccueil frameAccueil;
 
+    /** Initialise l'espace de découpe et ses différents panneaux. */
     public FrameDecoupe(Controleur ctrl, FrameAccueil frameAccueil)
     {
         this.ctrl = ctrl;
@@ -58,21 +60,25 @@ public class FrameDecoupe extends JFrame
         this.setVisible(false);
     }
 
+    /** Ajoute l'image importée à la liste et l'affiche dans la zone centrale. */
     public void ajouterImageImportee(BufferedImage image)
     {
         this.panelListDecoupe.ajouterImage(image);
     }
 
+    /** Ajoute à la liste le fichier généré par une découpe. */
     public void ajouterListeDecoupe(File file)
     {
         this.panelListDecoupe.ajouterImage(file);
     }
 
+    /** Définit auprès du contrôleur la source utilisée pour découper. */
     public void setImage(File file)
     {
        this.ctrl.setImage(file);
     }
 
+    /** Active ou désactive le mode qui permet de tracer une zone à découper. */
     public void ActiveModeSelection()
     {
         if(modeSelect)
@@ -87,6 +93,7 @@ public class FrameDecoupe extends JFrame
         }
     }
 
+    /** Ferme l'espace de découpe et réaffiche l'accueil. */
     public void retourFrameAccueil()
     {
         this.setVisible(false);
@@ -94,6 +101,7 @@ public class FrameDecoupe extends JFrame
         
     }
 
+    /** Délègue la découpe au contrôleur et retourne le fichier produit. */
     public File decoupage(int x1, int y1, int x2, int y2)
     {
         return this.ctrl.decoupage(x1, y1, x2, y2);

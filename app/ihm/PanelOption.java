@@ -8,6 +8,7 @@ import ihm.style.Theme;
 import java.awt.*;
 import java.awt.event.*;
 
+/** Présente les actions principales disponibles depuis la fenêtre d'accueil. */
 public class PanelOption extends JPanel implements ActionListener
 {
     private JButton btnDecoupe;
@@ -16,6 +17,7 @@ public class PanelOption extends JPanel implements ActionListener
 
     private FrameAccueil frame;
 
+    /** Construit les boutons et les relie à la fenêtre d'accueil. */
     public PanelOption(FrameAccueil frame)
     {
         this.setLayout(new GridBagLayout());
@@ -63,6 +65,7 @@ public class PanelOption extends JPanel implements ActionListener
 
     }
 
+    /** Ouvre l'espace demandé ou ferme l'application selon le bouton choisi. */
     public void actionPerformed(ActionEvent e)
     {
         if(e.getSource() == this.btnDecoupe)

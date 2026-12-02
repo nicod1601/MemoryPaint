@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 
+/** Dessine une vignette de chaque calque et indique sa visibilité et son état actif. */
 public class PanelApercuCalques extends JPanel
 {
     private static final long serialVersionUID = 1L;
@@ -19,6 +20,7 @@ public class PanelApercuCalques extends JPanel
 
     private final Controleur controleur;
 
+    /** Initialise l'aperçu et dimensionne le panneau selon le nombre de calques. */
     public PanelApercuCalques(Controleur controleur)
     {
         this.controleur = controleur;
@@ -26,24 +28,30 @@ public class PanelApercuCalques extends JPanel
         actualiserTaille();
     }
 
+    /** Recalcule la taille nécessaire et redessine les vignettes. */
     public void actualiser()
     {
         actualiserTaille();
         repaint();
     }
 
+    /**
+     * Calcule la hauteur correspondant au ratio du canevas pour éviter
+     * de déformer les aperçus.
+     */
     private int hauteurVignette()
     {
         return Math.max(1, LARGEUR_VIGNETTE * controleur.obtenirHauteurPeinture()
-            / controleur.obtenirLargeurPeinture()); // a quoi elle sert la formule ? 
+            / controleur.obtenirLargeurPeinture());
     }
 
     private void actualiserTaille()
     {
         int hauteurCellule = HAUTEUR_TITRE + hauteurVignette() + ESPACE;
+        // La hauteur totale doit pouvoir contenir une vignette par calque.
         Dimension taille = new Dimension(
             LARGEUR_VIGNETTE + 2 * ESPACE + 20,
-            controleur.obtenirNombreCalques() * hauteurCellule + 40); // new dimmension ? 
+            controleur.obtenirNombreCalques() * hauteurCellule + 40);
         if (!taille.equals(getPreferredSize()))
         {
             setPreferredSize(taille);
@@ -52,12 +60,13 @@ public class PanelApercuCalques extends JPanel
     }
 
     @Override
+    /** Dessine les noms, fonds transparents et images des calques. */
     protected void paintComponent(Graphics graphismes)
     {
         super.paintComponent(graphismes);
         Graphics2D g = (Graphics2D) graphismes.create();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-            RenderingHints.VALUE_INTERPOLATION_BILINEAR); // aspect graphique ? 
+            RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
         int hauteurVignette = hauteurVignette();
         int actif = controleur.obtenirIndexCalqueActif();
@@ -83,6 +92,7 @@ public class PanelApercuCalques extends JPanel
         g.dispose();
     }
 
+    /** Représente la transparence par un damier derrière la vignette. */
     private void dessinerDamier(Graphics2D g, int x0, int y0, int largeur, int hauteur)
     {
         int tailleCase = 8;

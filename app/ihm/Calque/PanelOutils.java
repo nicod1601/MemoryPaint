@@ -21,10 +21,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
-import javax.swing.JSpinner; // librairie pour le composant JSpinner
+import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;                    
-import javax.swing.filechooser.FileNameExtensionFilter; // librairie pour traiter les fichiers dans le JFileChooser
+import javax.swing.filechooser.FileNameExtensionFilter;
 import app.Controleur;
 import app.metier.partie_2.Outil;
 import ihm.style.Theme;
@@ -32,6 +32,10 @@ import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+/**
+ * Panneau de commandes de l'éditeur : outils de dessin, réglages et gestion
+ * des calques.
+ */
 public class PanelOutils extends JPanel implements ActionListener, ChangeListener
 {
 	private static final long serialVersionUID = 1L;
@@ -51,6 +55,9 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 	private JButton btnImporter;
 	private JButton btnEnregistrerCalque;
 
+	/**
+	 * Construit les commandes et les relie au contrôleur de l'application.
+	 */
 	public PanelOutils(Controleur controleur)
 	{
 		this.ctrl = controleur;
@@ -63,11 +70,10 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		bordure.setTitleColor(Theme.TEXT);
 		this.setBorder(bordure);
 
-		///// Partie Nord
+		// Réglages de peinture et choix de l'outil.
 		JPanel panelFonction = new JPanel(new GridLayout(2, 1, 0, 8));
 
-		//Panneau Outils 
-		JPanel panneauReglages = new JPanel(new BorderLayout(8, 0)); // reglages en pixel du borderlayout sur l'espacement horizontal : 8px et vertical : 0px
+		JPanel panneauReglages = new JPanel(new BorderLayout(8, 0));
 		panneauReglages.setBackground(Theme.PANEL); 
 
 		this.btnChoixColor = new JButton("Choisir la couleur");
@@ -77,7 +83,8 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		JLabel labelTaillePinceau = new JLabel("Taille :");
 		labelTaillePinceau.setForeground(Theme.TEXT);
 
-		this.taillePinceau = new JSpinner( new SpinnerNumberModel(this.ctrl.obtenirTaillePinceau(), 1, 100, 1)); // Permet de mettre le menu déroulant avec les items 
+		this.taillePinceau = new JSpinner(
+			new SpinnerNumberModel(this.ctrl.obtenirTaillePinceau(), 1, 100, 1));
 		this.taillePinceau.setBackground(Theme.PANEL_ALT);
 		this.taillePinceau.setForeground(Theme.TEXT);
 
@@ -89,7 +96,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		panneauReglages.add(this.btnChoixColor, BorderLayout.CENTER);
 		panneauReglages.add(panelTaille,        BorderLayout.EAST);
 
-		//Options Outils
+		// L'ordre de ces choix doit rester identique à celui de l'enum Outil.
 		JPanel panelOptions = new JPanel(new GridLayout(2, 1, 0, 4));
 		panelOptions.setBackground(Theme.PANEL);
 
@@ -113,11 +120,11 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		panelFonction.add(panelOptions);
 
 
-		/////Partie Calques actifs
+		// Liste et commandes des calques.
 		JPanel panelCalqueActif = new JPanel(new BorderLayout(8, 8));
 		panelCalqueActif.setBorder(BorderFactory.createTitledBorder("Calque actif"));
 
-		JLabel lblVue = new JLabel("Vue", SwingConstants.CENTER);  // 
+		JLabel lblVue = new JLabel("Vue", SwingConstants.CENTER);
 		lblVue.setPreferredSize(LigneCalque.COL_VUE);
 
 		JPanel entete = new JPanel(new BorderLayout(8, 0));
@@ -130,6 +137,8 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 		this.actualiserListeCalques();
 
+		// Le conteneur conserve la hauteur naturelle de la liste dans le viewport,
+		// ce qui permet au JScrollPane de faire défiler les calques excédentaires.
 		JPanel conteneurListe = new JPanel(new BorderLayout());
 		conteneurListe.setOpaque(false);
 		conteneurListe.add(this.panelListeCalques, BorderLayout.NORTH);
@@ -155,10 +164,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 
 
-		/*---------------------------*/
-		/* activation des composants */
-		/*---------------------------*/
-
+		// Branche les commandes de l'interface à leurs gestionnaires.
 		this.btnChoixColor       .addActionListener(this);
 		this.btnImporter         .addActionListener(this);
 		this.btnEnregistrerCalque.addActionListener(this);
@@ -169,6 +175,9 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 	}
 
+	/**
+	 * Distribue les actions des boutons, outils et commandes de calques.
+	 */
 	public void actionPerformed(ActionEvent event)
 	{
 		if (event.getSource() == this.btnChoixColor)        { this.choisirCouleur();    }
@@ -188,6 +197,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			this.actualiserListeCalques();
 		}
 
+		// Les commandes d'une ligne sont traitées selon le calque correspondant.
 		for (int i = 0; i < this.panelListeCalques.getComponentCount(); i++)
 		{
 			LigneCalque ligne = (LigneCalque) this.panelListeCalques.getComponent(i);
@@ -217,7 +227,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		if (this.getTopLevelAncestor() != null) { this.getTopLevelAncestor().repaint(); }
 	}
 
-	/** Reconstruit la liste à partir des calques du métier. */
+	/** Reconstruit la liste et synchronise ses commandes avec l'état du modèle. */
 	private void actualiserListeCalques()
 	{
 		this.panelListeCalques.removeAll();
@@ -247,12 +257,13 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		this.panelListeCalques.repaint();
 	}
 
-	/** Le JSpinner envoie un ChangeEvent (et non un ActionEvent). */
+	/** Transmet au contrôleur les changements de valeur du sélecteur de taille. */
 	public void stateChanged(ChangeEvent event)
 	{
 		if (event.getSource() == this.taillePinceau) { this.definirTaillePinceau(); }
 	}
 
+	/** Applique la taille actuellement sélectionnée au pinceau. */
 	public void definirTaillePinceau()
 	{
 		this.ctrl.definirTaillePinceau((Integer) this.taillePinceau.getValue());
@@ -270,7 +281,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		this.afficherCouleur(choisie);
 	}
 
-	/** Colore le bouton avec la couleur choisie (texte noir ou blanc selon la luminosité). */
+	/** Met à jour le bouton et choisit un texte lisible selon la luminosité. */
 	private void afficherCouleur(Color couleur)
 	{
 		Color fond = new Color(couleur.getRGB());
@@ -280,7 +291,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		this.btnChoixColor.setForeground(luminosite > 150 ? Theme.TEXT : Color.WHITE);
 	}
 
-	/** Même fonctionnement que l'import de la partie Découpe. */
+	/** Demande un fichier image puis importe son contenu dans le calque actif. */
 	private void importerImage()
 	{
 		File dossierImages = new File("images");
@@ -326,13 +337,13 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		}
 	}
 
-	/** L'ordre de la liste correspond à celui de l'enum Outil. */
+	/** Convertit le choix affiché en outil métier correspondant. */
 	private void changerOutil()
 	{
 		this.ctrl.definirOutilPeinture(Outil.values()[this.listeOutils.getSelectedIndex()]);
 	}
 
-	/** Enregistre le calque actif dans un fichier image. */
+	/** Enregistre le calque actif au format PNG à l'emplacement choisi. */
 	private void enregistrerCalque()
 	{
 		File dossierImages = new File("images");
@@ -381,7 +392,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		}
 	}
 
-	/** Une ligne : [case Vue] (o) nom  [▲][▼] */
+	/** Ligne de gestion d'un calque : visibilité, sélection et réordonnancement. */
 	private static class LigneCalque extends JPanel
 	{
 		private static final long serialVersionUID = 1L;
@@ -392,6 +403,9 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		private final JButton      btnHaut;
 		private final JButton      btnBas;
 
+		/**
+		 * Crée les commandes associées au calque portant le nom indiqué.
+		 */
 		LigneCalque(String nom)
 		{
 			this.setLayout(new BorderLayout(8, 0));
@@ -400,7 +414,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			this.chkVisible = new JCheckBox();
 			this.chkVisible.setSelected(true);
 			this.chkVisible.setOpaque(false);
-			this.chkVisible.setHorizontalAlignment(SwingConstants.CENTER); // permet l'alignement du bouton dans la colonne avec une constante 
+			this.chkVisible.setHorizontalAlignment(SwingConstants.CENTER);
 			this.chkVisible.setPreferredSize(COL_VUE);
 
 			this.radActif = new JRadioButton(nom);

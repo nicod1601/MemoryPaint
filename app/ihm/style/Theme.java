@@ -49,6 +49,7 @@ public class Theme
 	}
 
 	// ── Bordures ──────────────────────────────────────────────────────────────
+	/** Crée une bordure de carte avec un espacement intérieur. */
 	public static Border borderCard()
 	{
 		return BorderFactory.createCompoundBorder(
@@ -56,10 +57,8 @@ public class Theme
 			BorderFactory.createEmptyBorder(14, 14, 14, 14)
 		);
 	}
-	/**
-	 * Crée une bordure pour les cartes avec un cadre et un padding interne.
-	 * @return La bordure composée.
-	 */	public static Border borderInput()
+	/** Crée une bordure simple pour un champ de saisie. */
+	public static Border borderInput()
 	{
 		return BorderFactory.createLineBorder(BORDER, 1);
 	}
@@ -139,8 +138,8 @@ public class Theme
 	}
 
 	/**
-	 * Badge de mode (lecture seule) — même rendu manuel que button()
-	 * pour éviter le bug Metal avec les couleurs alpha.
+	 * Crée un badge non interactif avec un rendu personnalisé pour conserver
+	 * les couleurs semi-transparentes sous Metal.
 	 */
 	public static JButton modeBadge(String text, Color color)
 	{
@@ -178,7 +177,7 @@ public class Theme
 		badge.setBorder(BorderFactory.createEmptyBorder(3, 12, 3, 12));
 		badge.setPreferredSize(new Dimension(150, 26));
 
-		// Stocker la référence pour que updateModeBadge puisse changer la couleur
+		// Conserve la couleur modifiable par updateBadgeColor sans recréer le bouton.
 		badge.putClientProperty("themeColorRef", currentColor);
 
 		return badge;
@@ -186,7 +185,7 @@ public class Theme
 
 	/**
 	 * Met à jour la couleur d'un badge créé par modeBadge() sans recréer le composant.
-	 * À utiliser dans Menu.updateModeBadge() à la place de l'ancienne logique.
+	 * Le bouton doit avoir été créé par modeBadge().
 	 */
 	public static void updateBadgeColor(JButton badge, String text, Color color)
 	{
@@ -252,7 +251,7 @@ public class Theme
 		header.setReorderingAllowed(false);
 	}
 
-	/** Aucun MouseListener — le highlight est géré par le L&F. */
+	/** Crée un menu dont le survol est géré par le Look and Feel Swing. */
 	public static JMenu menu(String text)
 	{
 		JMenu m = new JMenu(text);
@@ -263,7 +262,7 @@ public class Theme
 		return m;
 	}
 
-	/** Aucun MouseListener — le highlight est géré par le L&F. */
+	/** Crée un élément de menu avec les couleurs et marges du thème. */
 	public static JMenuItem menuItem(String text, Color accent)
 	{
 		JMenuItem item = new JMenuItem(text);

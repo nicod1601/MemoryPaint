@@ -11,15 +11,16 @@ import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
-
-public class Controleur 
+/** Relie l'interface graphique aux traitements métier de l'application. */
+public class Controleur
 {
     
     private FrameAccueil frameAccueil;
     private ImageTraiter imageTraiter;
     private Peinture peinture;
 
-    public Controleur() 
+    /** Initialise le modèle de peinture puis ouvre la fenêtre d'accueil. */
+    public Controleur()
     {
         this.imageTraiter = new ImageTraiter();
         this.peinture = new Peinture(800, 600); // dimensions par défaut
@@ -27,21 +28,24 @@ public class Controleur
     }
 
 
+    /** Définit le fichier source utilisé par les opérations de découpe. */
     public void setImage(File file)
     {
         this.imageTraiter = new ImageTraiter(file.getAbsolutePath());
     }
 
+    /** Découpe la zone définie par deux points et retourne le fichier créé. */
     public File decoupage(int x1, int y1, int x2, int y2)
     {
        return this.imageTraiter.decoupage(x1, y1, x2, y2);
     }
-    public static void main(String[] args) 
+    /** Point d'entrée de l'application. */
+    public static void main(String[] args)
     {
         new Controleur();
     }
 
-    // les méthodes pour interagir avec la classe Peinture
+    // Accès au modèle de peinture utilisés par les panneaux de l'éditeur.
     public int obtenirLargeurPeinture() { return peinture.obtenirCalqueActif().obtenirLargeur(); }
 	public int obtenirHauteurPeinture() { return peinture.obtenirCalqueActif().obtenirHauteur(); }
 	public int obtenirNombreCalques() { return peinture.nbCalques(); }
@@ -77,6 +81,7 @@ public class Controleur
 		return peinture.obtenirImageComplete();
 	}
 
+	/** Importe une image dans le calque actif; retourne false si le format est illisible. */
 	public boolean importerImagePeinture(File fichier) throws IOException
 	{
 		BufferedImage image = ImageIO.read(fichier);
@@ -88,6 +93,7 @@ public class Controleur
 		return true;
 	}
 
+	/** Enregistre une copie de l'image du calque demandé au format PNG. */
 	public boolean enregistrerCalquePeinture(int indexCalque, String cheminFichier) throws IOException
 	{
 		if (indexCalque < 0 || indexCalque >= peinture.nbCalques())
