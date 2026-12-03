@@ -1,5 +1,12 @@
 package ihm.style;
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.*;
@@ -104,7 +111,6 @@ public class Theme
 
 		JButton btn = new JButton(text)
 		{
-			@Override
 			protected void paintComponent(Graphics g)
 			{
 				Graphics2D g2 = (Graphics2D) g.create();
@@ -147,7 +153,6 @@ public class Theme
 
 		JButton badge = new JButton(text)
 		{
-			@Override
 			protected void paintComponent(Graphics g)
 			{
 				Color c      = currentColor[0];

@@ -7,8 +7,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import javax.swing.BorderFactory;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 /** Dessine une vignette de chaque calque et indique sa visibilité et son état actif. */
 public class PanelApercuCalques extends JPanel

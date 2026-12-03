@@ -5,8 +5,10 @@ import javax.swing.*;
 import app.ihm.Calque.FrameCalque;
 import ihm.style.Theme;
 
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.Component;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 /** Présente les actions principales disponibles depuis la fenêtre d'accueil. */
 public class PanelOption extends JPanel implements ActionListener

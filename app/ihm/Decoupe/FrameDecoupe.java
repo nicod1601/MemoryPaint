@@ -1,10 +1,13 @@
 package app.ihm.Decoupe;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.Image;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.*;
 
@@ -32,11 +35,12 @@ public class FrameDecoupe extends JFrame
         this.setTitle("Decoupe");
         Image icon = Toolkit.getDefaultToolkit().getImage("./images/logo/icone.png");
         this.setIconImage(icon);
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.getContentPane().setBackground(Theme.BACKGROUND);
-        this.setSize(800, 610);
-        this.setLocationRelativeTo(null);
-        this.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		this.setLayout(new BorderLayout(8, 0));
+		this.getContentPane().setBackground(Theme.BACKGROUND);
+		this.setMinimumSize(new Dimension(900, 600));
+		this.setSize(1280, 760);
+		this.setLocationRelativeTo(frameAccueil);
 
         this.modeSelect = false;
 
@@ -56,6 +60,15 @@ public class FrameDecoupe extends JFrame
         listeDefilante.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         this.add(listeDefilante, BorderLayout.WEST);
 
+
+
+        this.addWindowListener(new WindowAdapter()
+		{
+			public void windowClosed(WindowEvent e)
+			{
+				FrameDecoupe.this.frameAccueil.setVisible(true);
+			}
+		});
 
         this.setVisible(false);
     }

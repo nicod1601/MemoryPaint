@@ -5,7 +5,9 @@ import app.ihm.Calque.FrameCalque;
 import app.ihm.Decoupe.FrameDecoupe;
 import ihm.style.Theme;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Image;
+import java.awt.Toolkit;
 import javax.swing.*;
 
 /** Fenêtre d'accueil permettant d'ouvrir les espaces de découpe et de peinture. */

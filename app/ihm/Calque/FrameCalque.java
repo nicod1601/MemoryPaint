@@ -1,13 +1,12 @@
 package app.ihm.Calque;
 
+import java.awt.Image;
+import java.awt.Toolkit;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import javax.swing.BorderFactory;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
+import javax.swing.*;
 import app.Controleur;
 import app.ihm.FrameAccueil;
 import ihm.style.Theme;
@@ -34,6 +33,8 @@ public class FrameCalque extends JFrame
 		this.ctrl  = ctrl;
 
 		this.setTitle("Peinture - Gestion des calques");
+		Image icon = Toolkit.getDefaultToolkit().getImage("./images/logo/icone.png");
+        this.setIconImage(icon);
 		this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		this.setLayout(new BorderLayout(8, 0));
 		this.getContentPane().setBackground(Theme.BACKGROUND);
@@ -56,10 +57,9 @@ public class FrameCalque extends JFrame
 		// Réaffiche l'accueil lorsque la fenêtre de peinture est fermée.
 		this.addWindowListener(new WindowAdapter()
 		{
-			@Override
 			public void windowClosed(WindowEvent e)
 			{
-				FrameCalque.this.frame.setVisible(true);   // l'accueil est caché pendant la peinture
+				FrameCalque.this.frame.setVisible(true);
 			}
 		});
 	}

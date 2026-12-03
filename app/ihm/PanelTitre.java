@@ -4,7 +4,7 @@ import javax.swing.*;
 
 import ihm.style.Theme;
 
-import java.awt.*;
+import java.awt.FlowLayout;
 
 /** Bandeau de titre affiché en haut de la fenêtre d'accueil. */
 public class PanelTitre extends JPanel
