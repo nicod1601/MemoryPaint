@@ -1,6 +1,7 @@
 package app.ihm.Calque;
 
 import app.Controleur;
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -78,12 +79,16 @@ public class PanelApercuCalques extends JPanel
             {
                 titre += " - masqué";
             }
+            titre += " - " + controleur.obtenirOpaciteCalque(i) + "%";
             g.drawString(titre, ESPACE + 4, y + 12);
 
             int yVignette = y + HAUTEUR_TITRE;
             dessinerDamier(g, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette);
             BufferedImage image = controleur.obtenirImageCalque(i);
+            g.setComposite(AlphaComposite.getInstance(
+                AlphaComposite.SRC_OVER, controleur.obtenirOpaciteCalque(i) / 100.0f));
             g.drawImage(image, ESPACE + 4, yVignette, LARGEUR_VIGNETTE, hauteurVignette, null);
+            g.setComposite(AlphaComposite.SrcOver);
             g.setColor(i == actif ? new Color(0, 120, 255) : Color.GRAY);
             g.drawRect(ESPACE + 4, yVignette, LARGEUR_VIGNETTE - 1, hauteurVignette - 1);
             y += HAUTEUR_TITRE + hauteurVignette + ESPACE;

@@ -60,6 +60,11 @@ public class Controleur
 	public void ajouterCalquePeinture() { peinture.ajouterCalque(); }
 	public BufferedImage obtenirImageCalque(int index) { return peinture.obtenirCalques().get(index).obtenirImage(); }
 	public boolean estCalqueVisible(int index) { return peinture.obtenirCalques().get(index).estVisible(); }
+	public int obtenirOpaciteCalque(int index) { return peinture.obtenirCalques().get(index).obtenirOpacite(); }
+	public void definirOpaciteCalque(int index, int opacite)
+	{
+		peinture.obtenirCalques().get(index).definirOpacite(opacite);
+	}
 	public void definirCalqueVisible(int index, boolean visible)
 	{
 		peinture.obtenirCalques().get(index).definirVisible(visible);

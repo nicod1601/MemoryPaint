@@ -3,6 +3,7 @@ package app.metier.partie_2;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.*;
+import java.awt.AlphaComposite;
 import java.awt.image.BufferedImage;
 import java.awt.Graphics2D;
 import java.awt.Shape;
@@ -153,9 +154,13 @@ public class Peinture
 		List<Calque> calques = this.obtenirCalques();
 		for (int index = calques.size() - 1; index >= 0; index--)
 		{
-			if (calques.get(index).estVisible())
+			Calque calque = calques.get(index);
+			if (calque.estVisible())
 			{
-				contexte.drawImage(calques.get(index).obtenirImage(), 0, 0, null);
+				float opacite = calque.obtenirOpacite() / 100.0f;
+				contexte.setComposite(AlphaComposite.getInstance(
+					AlphaComposite.SRC_OVER, opacite));
+				contexte.drawImage(calque.obtenirImage(), 0, 0, null);
 			}
 		}
 		contexte.dispose();

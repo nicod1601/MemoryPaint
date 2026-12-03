@@ -227,11 +227,14 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 			ligne.chkVisible.setSelected(this.ctrl.estCalqueVisible(i));
 			ligne.radActif  .setSelected(i == this.ctrl.obtenirIndexCalqueActif());
+			ligne.sliderOpacite.setValue(this.ctrl.obtenirOpaciteCalque(i));
+			ligne.lblOpacite.setText(ligne.sliderOpacite.getValue() + "%");
 			ligne.btnHaut   .setEnabled(i > 0);
 			ligne.btnBas    .setEnabled(i < nb - 1);
 
 			ligne.chkVisible.addActionListener(this);
 			ligne.radActif  .addActionListener(this);
+			ligne.sliderOpacite.addChangeListener(this);
 			ligne.btnHaut   .addActionListener(this);
 			ligne.btnBas    .addActionListener(this);
 
@@ -246,7 +249,27 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 	/** Transmet au contrôleur les changements de valeur du sélecteur de taille. */
 	public void stateChanged(ChangeEvent event)
 	{
-		if (event.getSource() == this.taillePinceau) { this.definirTaillePinceau(); }
+		if (event.getSource() == this.taillePinceau)
+		{
+			this.definirTaillePinceau();
+			return;
+		}
+
+		for (int i = 0; i < this.panelListeCalques.getComponentCount(); i++)
+		{
+			LigneCalque ligne = (LigneCalque) this.panelListeCalques.getComponent(i);
+			if (event.getSource() == ligne.sliderOpacite)
+			{
+				int opacite = ligne.sliderOpacite.getValue();
+				ligne.lblOpacite.setText(opacite + "%");
+				this.ctrl.definirOpaciteCalque(i, opacite);
+				if (this.getTopLevelAncestor() != null)
+				{
+					this.getTopLevelAncestor().repaint();
+				}
+				return;
+			}
+		}
 	}
 
 	/** Applique la taille actuellement sélectionnée au pinceau. */
@@ -378,7 +401,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 		}
 	}
 
-	/** Ligne de gestion d'un calque : visibilité, sélection et réordonnancement. */
+	/** Ligne de gestion d'un calque : visibilité, sélection, opacité et ordre. */
 	private static class LigneCalque extends JPanel
 	{
 		private static final long serialVersionUID = 1L;
@@ -386,6 +409,8 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 
 		private final JCheckBox    chkVisible;
 		private final JRadioButton radActif;
+		private final JSlider      sliderOpacite;
+		private final JLabel       lblOpacite;
 		private final JButton      btnHaut;
 		private final JButton      btnBas;
 
@@ -406,6 +431,22 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			this.radActif = new JRadioButton(nom);
 			this.radActif.setOpaque(false);
 
+			this.sliderOpacite = new JSlider(0, 100, 100);
+			this.sliderOpacite.setOpaque(false);
+			this.sliderOpacite.setPreferredSize(new Dimension(95, 22));
+			this.lblOpacite = new JLabel("100%");
+			this.lblOpacite.setPreferredSize(new Dimension(38, 22));
+			JPanel reglageOpacite = new JPanel(new BorderLayout(4, 0));
+			reglageOpacite.setOpaque(false);
+			reglageOpacite.add(new JLabel("Opacité"), BorderLayout.WEST);
+			reglageOpacite.add(this.sliderOpacite, BorderLayout.CENTER);
+			reglageOpacite.add(this.lblOpacite, BorderLayout.EAST);
+
+			JPanel details = new JPanel(new BorderLayout(0, 2));
+			details.setOpaque(false);
+			details.add(this.radActif, BorderLayout.NORTH);
+			details.add(reglageOpacite, BorderLayout.SOUTH);
+
 			this.btnHaut = new JButton("▲");
 			this.btnBas  = new JButton("▼");
 
@@ -415,7 +456,7 @@ public class PanelOutils extends JPanel implements ActionListener, ChangeListene
 			fleches.add(this.btnBas);
 
 			this.add(this.chkVisible, BorderLayout.WEST);
-			this.add(this.radActif,   BorderLayout.CENTER);
+			this.add(details,         BorderLayout.CENTER);
 			this.add(fleches,         BorderLayout.EAST);
 		}
 	}
