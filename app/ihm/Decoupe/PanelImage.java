@@ -137,6 +137,9 @@ public class PanelImage extends JPanel implements MouseListener, MouseMotionList
         Point a = versImage(debut);
         Point b = versImage(fin);
 
+        if(a == null || b == null){return;}
+        if(a.equals(new Point(0, 0)) && b.equals(new Point(0, 0))){return;}
+
         Rectangle rect = new Rectangle(Math.min(a.x, b.x), Math.min(a.y, b.y),
                                      Math.abs(b.x - a.x), Math.abs(b.y - a.y));
         

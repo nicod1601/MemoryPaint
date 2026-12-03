@@ -65,6 +65,11 @@ public class ImageTraiter
             int largeur = xMax - xMin;
             int hauteur = yMax - yMin; 
 
+            if(largeur <= 0 || hauteur <= 0)
+            {
+                return null;
+            }
+
 
             try 
             {
